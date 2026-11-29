@@ -42,6 +42,10 @@ google_analytics_id: # google 分析追踪id
 # Build settings
 markdown: kramdown
 
+exclude:
+  - AGENTS.md
+  - .inbox
+
 kramdown:
   input: GFM
   syntax_highlighter: rouge
