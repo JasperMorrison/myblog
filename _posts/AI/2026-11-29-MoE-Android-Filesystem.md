@@ -2,7 +2,7 @@
 layout: post
 title: "当 MoE 装不进手机内存：端侧推理的文件系统 2× 优化笔记"
 categories: "AI"
-tags: MoE Android 文件系统 推理优化 UFS
+tags: MoE Android 文件系统 推理优化 UFS AI生成
 author: Jasper
 ---
 
@@ -12,6 +12,8 @@ author: Jasper
 12 GB 手机跑 18.5 GB 的 MoE，每生成一个 token 要从 UFS 读约 1 GB。本文拆解端侧 MoE 的时延与功耗指标，给出可复现的基准测定方法，并用有界专家缓存、O_DIRECT 和层内流水把吞吐从 1.71 tok/s 做到 3.98 tok/s；最后回答一个容易被忽略的问题：“功耗翻倍”到底该考核什么。
 
 
+
+> **AI 生成说明**：本文由 AI 根据公开资料整理生成，归类于 AI 类别；数据与结论请以原始论文和实测为准。
 
 ## 0. 先看一组数字
 
