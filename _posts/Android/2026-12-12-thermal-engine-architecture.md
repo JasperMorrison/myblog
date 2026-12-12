@@ -66,48 +66,9 @@ thermal-engine
 
 ## 2. 分层架构图
 
-```text
-+======================================================================================+
-| L5  APP / FRAMEWORK
-|     system_server: ThermalService, PowerManager       apps        vendor tools
-+======================================================================================+
-                     | binder (IThermal)
-+======================================================================================+
-| L4  NATIVE  (user space, ELF)
-|
-|     thermal-engine (daemon)                     Thermal HAL service
-|     +-------------------------------+           +-------------------------------+
-|     | config parser (.conf)         |           | getTemperatures()             |
-|     | sensor manager                |           | getCoolingDevices()           |
-|     | algorithms: monitor/ss/pid    |           |                               |
-|     |             virtual           |           |                               |
-|     | device (cdev) manager         |           |                               |
-|     | AF_UNIX server                |           |                               |
-|     +-------------------------------+           +-------------------------------+
-|                    |                                            |
-|          libthermalclient.so                       sysfs (read, HAL)
-|                    |  netlink genl + sysfs (write, engine)
-+====================|============================================|====================+
-                     |                                            |
-+====================v============================================v====================+
-| L3  KERNEL THERMAL FRAMEWORK
-|
-|   thermal core (drivers/thermal/thermal_core.c)
-|     thermal_zone_device -- trip points -- governor -- cooling_device
-|            ^                                              |
-|            |                                              v
-|   sensor drivers                                    cooling drivers
-|   - tsens (SoC Tj)                                  - cpufreq-cpuX
-|   - qcom-spmi-temp-alarm (PMIC)                     - devfreq / gpu
-|   - qcom,lmh (hardware limiter)                     - regulator (VDD)
-|   - adc-tm (board NTC)                              - ddr / ufs / panel
-|   - qmi_tmd --(QMI TMD 0x18)--> modem/adsp/cdsp     - fan
-+======================================================================================+
-| L2  HARDWARE
-|     TSENS | PMIC ADC / thermal diode | LMH | CPU / GPU / DDR / PMIC | board NTC
-|     (sample: L2 -> L3 upward;  control: L3 -> L2 downward)
-+======================================================================================+
-```
+![热管理分层架构](/images/Android/thermal-engine-layers.svg)
+
+*图 1：热管理分层架构（L5 应用框架 → L2 硬件）*
 
 这张图里最值得记住的是两条分界线：
 
@@ -128,17 +89,9 @@ Thermal HAL 与 thermal-engine 通常是两个并列的 native 组件：老实�
 
 ## 4. 一次温控的完整路径
 
-```text
-  TSENS/PMIC --(1) sample--> thermal_zone --(2) genl--> thermal-engine
-                                                              |
-                            +---------------------------------+
-                            |
-                            +--(3) local : sysfs cur_state --> cpufreq / devfreq / regulator
-                            |
-                            +--(4) remote: QMI SET_LEVEL  --> modem / adsp / cdsp
-                            |
-                            +--(5) temp < thresholds_clr --> restore cur_state
-```
+![一次温控的完整路径](/images/Android/thermal-engine-flow.svg)
+
+*图 2：一次温控的完整路径*
 
 | 步骤 | 发生地 | 动作 | 可观察点 |
 |---|---|---|---|
@@ -211,30 +164,9 @@ thermal zone / 用户态 --> cdev "cdsp_sw" --> qmi_tmd --> QMI TMD 0x18 --> CDS
 
 ## 6. 远端子系统：QMI TMD 的两条路径
 
-```text
-+-----------------------------+              +-----------------------------+
-| thermal-engine              |              | kernel qmi_tmd              |
-| (user-space QMI client)     |              | (in-kernel QMI client)      |
-+--------------+--------------+              +--------------+--------------+
-               |                                            |
-               +---------------------+----------------------+
-                                     |
-                          AF_QIPCRTR SOCK_DGRAM
-                                     |
-                          +----------v----------+
-                          | QRTR (node / port)  |
-                          |  name service       |
-                          +----------+----------+
-                                     |
-                          rpmsg "IPCRTR" -> GLink/SMD
-                                     |
-                          +----------v----------+
-                          | modem / adsp / cdsp |
-                          | TMD service 0x18    |
-                          | cdevs: modem, pa,   |
-                          |        cdsp_sw ...  |
-                          +---------------------+
-```
+![远端 TMD 的两条 QMI 路径](/images/Android/thermal-qmi-tmd.svg)
+
+*图 3：远端 TMD 的两条 QMI 路径*
 
 - **路径 1（用户态）**：thermal-engine 的 `qmi_communication_init` 为每个远端建线程，直接当 QMI 客户端。策略集中在 thermal-engine 时用它。
 - **路径 2（内核态）**：`qmi_tmd` 注册 cdev（如 `cdsp_sw`），谁写 `cur_state` 谁触发 QMI。想让 thermal core 统一管理时用它。

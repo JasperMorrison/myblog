@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="940" viewBox="0 0 1240 940" role="img" aria-labelledby="t d">
+<title id="t">热管理分层架构</title>
+<desc id="d">Android 热管理栈：L5 应用框架、L4 thermal-engine 与 Thermal HAL、L3 内核 thermal core 与 cdev、L2 硬件。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6B7280"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1240" height="940" fill="#FFFFFF"/>
+<rect x="24" y="20" width="1192" height="100" rx="14" fill="#EFF4FF" stroke="#BFD3FA" stroke-width="1.5"/>
+<text x="44" y="50" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="18" fill="#1D4ED8" font-weight="700" text-anchor="start">L5 · APP / FRAMEWORK</text>
+<rect x="44" y="64" width="1152" height="40" rx="8" fill="#FFFFFF" stroke="#C7D7FE" stroke-width="1.5"/>
+<text x="60" y="90" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="15" fill="#111827" font-weight="normal" text-anchor="start">system_server（ThermalService / PowerManager）  |  App  |  厂商调优工具</text>
+<rect x="24" y="140" width="1192" height="300" rx="14" fill="#EDF9F1" stroke="#A8DDBB" stroke-width="1.5"/>
+<text x="44" y="170" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="18" fill="#15803D" font-weight="700" text-anchor="start">L4 · NATIVE（user space, ELF）</text>
+<rect x="44" y="190" width="560" height="210" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+<text x="64" y="220" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#14532D" font-weight="700" text-anchor="start">thermal-engine（daemon）</text>
+<text x="64" y="252" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">config parser  ·  thermal-engine.conf</text>
+<text x="64" y="282" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">sensor manager  ·  thermal zone / QMI / virtual</text>
+<text x="64" y="312" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">algorithms  ·  monitor / ss / pid / virtual</text>
+<text x="64" y="342" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">device manager  ·  cpu / gpu / regulator / TMD</text>
+<text x="64" y="372" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">AF_UNIX server  ·  libthermalclient.so</text>
+<rect x="680" y="190" width="516" height="210" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+<text x="700" y="220" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#14532D" font-weight="700" text-anchor="start">Thermal HAL service</text>
+<text x="700" y="252" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">getTemperatures()</text>
+<text x="700" y="282" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">getCoolingDevices()</text>
+<text x="700" y="312" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">（老实现直接读 sysfs）</text>
+<text x="700" y="342" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">framework → HAL（binder）</text>
+<text x="700" y="372" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">读同一批 thermal zone</text>
+<line x1="620" y1="104" x2="620" y2="138" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="634" y="126" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">binder（IThermal）</text>
+<line x1="324" y1="400" x2="324" y2="468" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="338" y="452" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">netlink genl + sysfs（write）</text>
+<line x1="938" y1="400" x2="938" y2="468" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="952" y="452" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">sysfs（read）</text>
+<rect x="24" y="470" width="1192" height="340" rx="14" fill="#FFF8E8" stroke="#F0CE86" stroke-width="1.5"/>
+<text x="44" y="500" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="18" fill="#B45309" font-weight="700" text-anchor="start">L3 · KERNEL THERMAL FRAMEWORK</text>
+<rect x="44" y="516" width="1152" height="92" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="64" y="546" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">thermal core（drivers/thermal/thermal_core.c）</text>
+<text x="64" y="578" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="15" fill="#111827" font-weight="normal" text-anchor="start">thermal_zone_device  →  trip points  →  governor  →  cooling_device</text>
+<rect x="44" y="632" width="548" height="174" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="64" y="660" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">sensor drivers</text>
+<text x="64" y="688" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">tsens（SoC Tj）</text>
+<text x="64" y="713" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">qcom-spmi-temp-alarm（PMIC）</text>
+<text x="64" y="738" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">qcom,lmh（硬件限流）</text>
+<text x="64" y="763" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">adc-tm（板级 NTC）</text>
+<text x="64" y="788" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">qmi_tmd（远端 TMD 客户端）</text>
+<rect x="700" y="632" width="496" height="174" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="720" y="660" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">cooling drivers</text>
+<text x="720" y="688" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">cpufreq-cpuX</text>
+<text x="720" y="713" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">devfreq / gpu</text>
+<text x="720" y="738" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">regulator（VDD）</text>
+<text x="720" y="763" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">ddr / ufs / panel</text>
+<text x="720" y="788" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">fan（若存在）</text>
+<line x1="318" y1="630" x2="318" y2="610" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="948" y1="610" x2="948" y2="630" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="24" y="826" width="1192" height="84" rx="14" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="44" y="856" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="18" fill="#374151" font-weight="700" text-anchor="start">L2 · HARDWARE</text>
+<text x="44" y="888" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="15" fill="#111827" font-weight="normal" text-anchor="start">TSENS · PMIC ADC / 热敏二极管 · LMH · CPU / GPU / DDR / PMIC · 板级 NTC</text>
+<text x="1200" y="888" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="end">采样向上 · 控制向下</text>
+</svg>

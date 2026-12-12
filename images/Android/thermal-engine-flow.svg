@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600" role="img" aria-labelledby="t d">
+<title id="t">一次温控的完整路径</title>
+<desc id="d">温度采样经 thermal zone 与 genl 事件进入 thermal-engine，算法决策后写本地 cdev 或下发远端 QMI TMD，温度回落时恢复档位。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6B7280"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1240" height="600" fill="#FFFFFF"/>
+<rect x="40" y="70" width="220" height="84" rx="10" fill="#FFFFFF" stroke="#93B4F5" stroke-width="1.5"/>
+<circle cx="62" cy="96" r="12" fill="#2563EB"/>
+<text x="62" y="100.5" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="82" y="102" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">TSENS / PMIC</text>
+<text x="82" y="128" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">周期采样</text>
+<rect x="330" y="70" width="220" height="84" rx="10" fill="#FFFFFF" stroke="#93B4F5" stroke-width="1.5"/>
+<circle cx="352" cy="96" r="12" fill="#2563EB"/>
+<text x="352" y="100.5" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="372" y="102" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">thermal_zone</text>
+<text x="372" y="128" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">thermal_zone_device</text>
+<rect x="620" y="70" width="280" height="84" rx="10" fill="#FFFFFF" stroke="#93B4F5" stroke-width="1.5"/>
+<circle cx="642" cy="96" r="12" fill="#2563EB"/>
+<text x="642" y="100.5" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="662" y="102" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">thermal-engine</text>
+<text x="662" y="128" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">sensor 线程 → 算法线程</text>
+<line x1="260" y1="112" x2="330" y2="112" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="295" y="102" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="middle">采样</text>
+<line x1="550" y1="112" x2="620" y2="112" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="585" y="102" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="middle">genl 事件</text>
+<path d="M 760 154 L 760 210" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<path d="M 470 210 L 1010 210" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<path d="M 470 210 L 470 248" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1010 210 L 1010 248" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="300" y="250" width="340" height="100" rx="10" fill="#FFFFFF" stroke="#34A853" stroke-width="1.5"/>
+<circle cx="322" cy="276" r="12" fill="#16A34A"/>
+<text x="322" y="280.5" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4a</text>
+<text x="342" y="282" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">本地 cdev</text>
+<text x="342" y="308" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">写 sysfs cur_state</text>
+<rect x="840" y="250" width="340" height="100" rx="10" fill="#FFFFFF" stroke="#A855F7" stroke-width="1.5"/>
+<circle cx="862" cy="276" r="12" fill="#9333EA"/>
+<text x="862" y="280.5" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4b</text>
+<text x="882" y="282" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="start">远端 TMD</text>
+<text x="882" y="308" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">QMI TMD SET_LEVEL</text>
+<line x1="470" y1="350" x2="470" y2="388" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="1010" y1="350" x2="1010" y2="388" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="300" y="390" width="340" height="84" rx="10" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="470" y="422" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#111827" font-weight="normal" text-anchor="middle">cpufreq / devfreq / regulator</text>
+<text x="470" y="448" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="middle">调频、调压、限带宽</text>
+<rect x="840" y="390" width="340" height="84" rx="10" fill="#F9FAFB" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="1010" y="422" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#111827" font-weight="normal" text-anchor="middle">modem / adsp / cdsp</text>
+<text x="1010" y="448" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="middle">按 TMD 档位降级</text>
+<rect x="300" y="520" width="880" height="52" rx="10" fill="#FEF7E0" stroke="#F0CE86" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="740" y="552" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#92400E" font-weight="normal" text-anchor="middle">温度 &lt; thresholds_clr 时算法恢复原档位，等待下一次触发</text>
+</svg>

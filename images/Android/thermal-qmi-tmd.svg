@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="680" viewBox="0 0 1160 680" role="img" aria-labelledby="t d">
+<title id="t">远端 TMD 的两条 QMI 路径</title>
+<desc id="d">thermal-engine 的用户态 QMI 客户端与内核 qmi_tmd 都经 QRTR、rpmsg 到达modem、adsp、cdsp 的 TMD 服务。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#6B7280"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1160" height="680" fill="#FFFFFF"/>
+<rect x="60" y="50" width="430" height="100" rx="10" fill="#EDF9F1" stroke="#34A853" stroke-width="1.5"/>
+<text x="84" y="84" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#14532D" font-weight="700" text-anchor="start">thermal-engine</text>
+<text x="84" y="112" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">用户态 QMI 客户端</text>
+<text x="84" y="136" font-family="'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">qmi_communication_init</text>
+<rect x="670" y="50" width="430" height="100" rx="10" fill="#FFF8E8" stroke="#F59E0B" stroke-width="1.5"/>
+<text x="694" y="84" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#92400E" font-weight="700" text-anchor="start">kernel qmi_tmd</text>
+<text x="694" y="112" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="start">内核 QMI 客户端</text>
+<text x="694" y="136" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="start">注册 cdev（如 cdsp_sw）</text>
+<path d="M 275 150 L 275 205 L 885 205 L 885 150" fill="none" stroke="#6B7280" stroke-width="1.6"/>
+<path d="M 580 205 L 580 243" fill="none" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="245" width="360" height="86" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.5"/>
+<text x="580" y="275" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#111827" font-weight="700" text-anchor="middle">QRTR</text>
+<text x="580" y="303" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="middle">node / port 路由 + 名字服务</text>
+<line x1="580" y1="331" x2="580" y2="369" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="596" y="354" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">AF_QIPCRTR SOCK_DGRAM</text>
+<rect x="400" y="371" width="360" height="76" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.5"/>
+<text x="580" y="401" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="16" fill="#111827" font-weight="700" text-anchor="middle">rpmsg &quot;IPCRTR&quot;</text>
+<text x="580" y="427" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="middle">GLink / SMD</text>
+<line x1="580" y1="447" x2="580" y2="485" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="596" y="470" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="12" fill="#4B5563" font-weight="normal" text-anchor="start">QMI TMD 0x18</text>
+<rect x="330" y="487" width="500" height="120" rx="10" fill="#F5ECFE" stroke="#A855F7" stroke-width="1.5"/>
+<text x="580" y="521" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="17" fill="#581C87" font-weight="700" text-anchor="middle">modem / adsp / cdsp</text>
+<text x="580" y="549" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="15" fill="#111827" font-weight="normal" text-anchor="middle">TMD service 0x18</text>
+<text x="580" y="577" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="14" fill="#4B5563" font-weight="normal" text-anchor="middle">cdevs: modem · pa · cdsp_sw</text>
+<text x="580" y="650" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC',sans-serif" font-size="13" fill="#4B5563" font-weight="normal" text-anchor="middle">两条路径二选一：不要同时对同一个 TMD 设备下发档位</text>
+</svg>
