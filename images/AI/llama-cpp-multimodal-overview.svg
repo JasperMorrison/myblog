@@ -1,0 +1,385 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1780" viewBox="0 0 1440 1780" font-family="PingFang SC, Noto Sans SC, Microsoft YaHei, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfaf7"/>
+      <stop offset="1" stop-color="#fbfaf7"/>
+    </linearGradient>
+    <linearGradient id="gApp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f9fd"/>
+      <stop offset="1" stop-color="#e6eef8"/>
+    </linearGradient>
+    <linearGradient id="gMtmd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff5ea"/>
+      <stop offset="1" stop-color="#f8e6d1"/>
+    </linearGradient>
+    <linearGradient id="gMtmdBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e08a2e"/>
+      <stop offset="1" stop-color="#c9771f"/>
+    </linearGradient>
+    <linearGradient id="gLlama" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0f8fb"/>
+      <stop offset="1" stop-color="#dceef4"/>
+    </linearGradient>
+    <linearGradient id="gLlamaBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b6e86"/>
+      <stop offset="1" stop-color="#0a5b70"/>
+    </linearGradient>
+    <linearGradient id="gGgml" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1faf2"/>
+      <stop offset="1" stop-color="#def2e3"/>
+    </linearGradient>
+    <linearGradient id="gGgmlBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7d46"/>
+      <stop offset="1" stop-color="#276b3d"/>
+    </linearGradient>
+    <linearGradient id="gFlowMedia" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff0df"/>
+      <stop offset="1" stop-color="#c2760a"/>
+    </linearGradient>
+    <linearGradient id="gFlowText" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b6e86"/>
+      <stop offset="1" stop-color="#0891b2"/>
+    </linearGradient>
+    <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="arwO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2760a"/>
+    </marker>
+    <marker id="arwB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3f9d58"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <style>
+      .title    { fill:#1e293b; font-size:30px; font-weight:700; letter-spacing:1px; }
+      .subtitle { fill:#5b6b7f; font-size:15px; }
+      .layer    { fill:#1e293b; font-size:17px; font-weight:700; }
+      .layerSub { fill:#334155; font-size:12.5px; font-weight:400; }
+      .box      { fill:#ffffff; stroke:#d5dbe3; stroke-width:1.2; rx:8; }
+      .boxTitle { fill:#0f172a; font-size:13.5px; font-weight:600; }
+      .boxText  { fill:#5b6b7f; font-size:11.5px; }
+      .boxTextB { fill:#334155; font-size:11.5px; }
+      .chip     { fill:#ffffff; stroke:#b8c1cd; stroke-width:1; rx:6; }
+      .chipText { fill:#334155; font-size:11px; }
+      .note     { fill:#1e293b; font-size:12px; }
+      .noteSm   { fill:#5b6b7f; font-size:11px; }
+      .bnd      { fill:#d97706; font-size:12.5px; font-weight:700; }
+      .flowT    { fill:#ffffff; font-size:13px; font-weight:600; }
+      .flowS    { fill:#fdf1e4; font-size:10.5px; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1780" fill="url(#bg)"/>
+
+  <!-- ================= HEADER ================= -->
+  <text x="60" y="58" class="title">llama.cpp 多模态总框架</text>
+  <text x="60" y="86" class="subtitle">libmtmd 在“外”（sidecar，产出 embedding），libllama 在“内”（主链路推理，对像素/音频一无所知）；两者共用 ggml 后端与调度器</text>
+
+  <!-- legend -->
+  <g transform="translate(1010,36)">
+    <rect width="370" height="62" rx="8" fill="#ffffff" stroke="#e4e8ef"/>
+    <rect x="14" y="13" width="14" height="14" rx="3" fill="#fff0df"/>
+    <text x="36" y="25" class="noteSm">libmtmd / mtmd 城（外）</text>
+    <rect x="14" y="35" width="14" height="14" rx="3" fill="#0b6e86"/>
+    <text x="36" y="47" class="noteSm">libllama 主链路（内）</text>
+    <rect x="196" y="13" width="14" height="14" rx="3" fill="#2f7d46"/>
+    <text x="218" y="25" class="noteSm">ggml 后端 / 内核</text>
+    <rect x="196" y="35" width="14" height="14" rx="3" fill="#f6f9fd"/>
+    <text x="218" y="47" class="noteSm">应用与集成层</text>
+  </g>
+
+  <!-- ================= PART A ================= -->
+  <g transform="translate(0,120)">
+    <text x="60" y="0" class="layer" font-size="19">A · 分层结构：谁调用谁，谁包含谁</text>
+    <text x="60" y="22" class="noteSm">箭头 = 调用/数据依赖方向；橙色虚线 = libllama 的“主链路边界”</text>
+
+    <!-- App layer -->
+    <rect x="60" y="40" width="1320" height="92" rx="12" fill="url(#gApp)" stroke="#2f6db0" stroke-width="1.5"/>
+    <text x="80" y="68" class="layer">应用与集成层</text>
+    <text x="80" y="88" class="layerSub">llama-server · llama-cli · llama-mtmd-cli · llama-tts · common/chat</text>
+    <g>
+      <rect x="80" y="98" width="250" height="24" class="chip"/><text x="92" y="114" class="chipText">process_mtmd_prompt / tokenize_chat_prompt</text>
+      <rect x="344" y="98" width="200" height="24" class="chip"/><text x="356" y="114" class="chipText">server_tokens(chunks) 调度</text>
+      <rect x="558" y="98" width="190" height="24" class="chip"/><text x="570" y="114" class="chipText">/v1/chat/completions</text>
+      <rect x="762" y="98" width="150" height="24" class="chip"/><text x="774" y="114" class="chipText">image_url / input_audio</text>
+      <rect x="926" y="98" width="180" height="24" class="chip"/><text x="938" y="114" class="chipText">fit_params 显存预算</text>
+      <rect x="1120" y="98" width="238" height="24" class="chip"/><text x="1132" y="114" class="chipText">speculative decoding 回调</text>
+    </g>
+
+    <!-- arrow app -> mtmd -->
+    <line x1="720" y1="132" x2="720" y2="168" stroke="#334155" stroke-width="2" marker-end="url(#arw)"/>
+    <text x="734" y="156" class="noteSm">mtmd_tokenize / mtmd_helper_eval_chunks</text>
+
+    <!-- libmtmd -->
+    <rect x="60" y="170" width="1320" height="250" rx="12" fill="url(#gMtmd)" stroke="#d97706" stroke-width="2"/>
+    <text x="80" y="199" class="layer" fill="#9a3f0b">libmtmd（多模态子工程 · 在“外”）</text>
+    <text x="80" y="219" class="layerSub" fill="#92400e">不动 libllama：把图像/音频/视频编码成文本模型能吃的 embedding，再交回主链路</text>
+    <g>
+      <rect x="80" y="234" width="300" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="94" y="258" class="flowT">公共 API（mtmd.h）</text>
+      <text x="94" y="277" class="flowS">tokenize / encode / batch_encode</text>
+      <text x="94" y="294" class="flowS">decode_use_mrope / non_causal</text>
+
+      <rect x="394" y="234" width="300" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="408" y="258" class="flowT">mtmd_context</text>
+      <text x="408" y="277" class="flowS">models{v,a,gen_a} · backends</text>
+      <text x="408" y="294" class="flowS">subcontexts · compute_mutex</text>
+
+      <rect x="708" y="234" width="300" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="722" y="258" class="flowT">预处理</text>
+      <text x="722" y="277" class="flowS">image: fixed / llava-uhd / 动态分辨率</text>
+      <text x="722" y="294" class="flowS">audio: log-mel / 重采样 / 切片</text>
+
+      <rect x="1022" y="234" width="336" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="1036" y="258" class="flowT">chunk 规划与 prompt 拼装</text>
+      <text x="1036" y="277" class="flowS">text / image / audio chunk 交错</text>
+      <text x="1036" y="294" class="flowS">特殊 token · 切片模板 · 位置类型</text>
+
+      <rect x="80" y="324" width="420" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="94" y="348" class="flowT">mtmd_model（mmproj 权重）</text>
+      <text x="94" y="367" class="flowS">hparams · 张量 · projector_type</text>
+      <text x="94" y="384" class="flowS">按 modality 拆成 v / a / gen_a</text>
+
+      <rect x="514" y="324" width="300" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="528" y="348" class="flowT">mtmd_graph</text>
+      <text x="528" y="367" class="flowS">每模型族一个 build()</text>
+      <text x="528" y="384" class="flowS">build_vit / build_attn 等构件</text>
+
+      <rect x="828" y="324" width="300" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="842" y="348" class="flowT">mtmd_subcontext</text>
+      <text x="842" y="367" class="flowS">warmup 预留最坏图</text>
+      <text x="842" y="384" class="flowS">FA 解析 · encode() 执行</text>
+
+      <rect x="1142" y="324" width="216" height="76" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <text x="1156" y="348" class="flowT">helper</text>
+      <text x="1156" y="367" class="flowS">文件解码 / 视频</text>
+      <text x="1156" y="384" class="flowS">TTS 状态机</text>
+    </g>
+
+    <!-- arrow mtmd -> llama -->
+    <line x1="470" y1="420" x2="470" y2="486" stroke="#d97706" stroke-width="2.4" marker-end="url(#arwO)"/>
+    <line x1="980" y1="420" x2="980" y2="486" stroke="#d97706" stroke-width="2.4" marker-end="url(#arwO)"/>
+    <text x="492" y="458" class="bnd">交出：float* embedding + 每 token 的 pos</text>
+    <text x="1002" y="458" class="bnd">调回：llama_decode / llama_process</text>
+
+    <!-- main chain boundary label -->
+    <text x="60" y="474" class="bnd">▼ 主链路边界（libllama 以内：只认 token 与 embedding，不认像素/音频）</text>
+
+    <!-- libllama -->
+    <rect x="60" y="488" width="1320" height="196" rx="12" fill="url(#gLlama)" stroke="#22d3ee" stroke-width="2"/>
+    <text x="80" y="517" class="layer" fill="#0b4f63">libllama（主链路 · 在“内”）</text>
+    <text x="80" y="537" class="layerSub" fill="#155e75">文本模型：token / embd → transformer → logits；KV cache 与采样在此</text>
+    <g>
+      <rect x="80" y="552" width="240" height="70" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="94" y="576" class="flowT">llama_decode</text>
+      <text x="94" y="595" class="flowS">token 批 / embd 批</text>
+      <text x="94" y="610" class="flowS">causal / non-causal</text>
+
+      <rect x="334" y="552" width="240" height="70" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="348" y="576" class="flowT">decoder 图 + KV cache</text>
+      <text x="348" y="595" class="flowS">attn / FFN / MoE / RoPE</text>
+      <text x="348" y="610" class="flowS">M-RoPE 多模态位置</text>
+
+      <rect x="588" y="552" width="240" height="70" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="602" y="576" class="flowT">logits → 采样</text>
+      <text x="602" y="595" class="flowS">sampler / grammar / spec</text>
+      <text x="602" y="610" class="flowS">输出 token（文本）</text>
+
+      <rect x="842" y="552" width="240" height="70" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="856" y="576" class="flowT">llama_process</text>
+      <text x="856" y="595" class="flowS">ENCODE / DECODE</text>
+      <text x="856" y="610" class="flowS">encoder-decoder cross-attn</text>
+
+      <rect x="1096" y="552" width="262" height="70" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="1110" y="576" class="flowT">llama_model / llama_context</text>
+      <text x="1110" y="595" class="flowS">n_embd 校验 · 文本词表</text>
+      <text x="1110" y="610" class="flowS">session / KV 持久化</text>
+    </g>
+
+    <!-- arrow llama -> ggml -->
+    <line x1="720" y1="684" x2="720" y2="724" stroke="#334155" stroke-width="2" marker-end="url(#arw)"/>
+    <text x="734" y="710" class="noteSm">ggml_backend_sched_graph_compute · ggml_backend_tensor_*</text>
+
+    <!-- ggml -->
+    <rect x="60" y="726" width="1320" height="132" rx="12" fill="url(#gGgml)" stroke="#3f9d58" stroke-width="1.8"/>
+    <text x="80" y="755" class="layer" fill="#2f7d46">ggml（共用底座，唯一被两侧共享的层）</text>
+    <text x="80" y="775" class="layerSub" fill="#2f8a4a">两侧各建各的图，但落在同一 device / 同一 scheduler / 同一套 kernel 上</text>
+    <g>
+      <rect x="80" y="788" width="300" height="52" rx="8" fill="url(#gGgmlBox)" stroke="#2f8a4a"/>
+      <text x="94" y="810" class="flowT">ggml_backend_sched</text>
+      <text x="94" y="828" class="flowS">两侧共享：mtmd_backends.sched</text>
+
+      <rect x="394" y="788" width="300" height="52" rx="8" fill="url(#gGgmlBox)" stroke="#2f8a4a"/>
+      <text x="408" y="810" class="flowT">backend 设备</text>
+      <text x="408" y="828" class="flowS">CPU / CUDA / Metal / Vulkan / HIP</text>
+
+      <rect x="708" y="788" width="300" height="52" rx="8" fill="url(#gGgmlBox)" stroke="#2f8a4a"/>
+      <text x="722" y="810" class="flowT">compute buffer</text>
+      <text x="722" y="828" class="flowS">warmup 预留上限，运行期 realloc 即告警</text>
+
+      <rect x="1022" y="788" width="336" height="52" rx="8" fill="url(#gGgmlBox)" stroke="#2f8a4a"/>
+      <text x="1036" y="810" class="flowT">op kernel / 量化类型</text>
+      <text x="1036" y="828" class="flowS">F16/F32/BF16 · Q4_K … · flash-attn</text>
+    </g>
+  </g>
+
+  <!-- ================= PART B ================= -->
+  <g transform="translate(0,1030)">
+    <text x="60" y="0" class="layer" font-size="19">B · 一次请求的主链路：媒体走“外环”，文本走“内环”，在 llama_decode 汇合</text>
+    <text x="60" y="22" class="noteSm">橙色 = mtmd 外环（媒体编码，产出 embedding）；蓝色 = libllama 内环（主链路推理）；绿色 = ggml 底座</text>
+
+    <!-- media loop -->
+    <rect x="60" y="42" width="940" height="336" rx="12" fill="none" stroke="#d97706" stroke-dasharray="8 6" stroke-width="1.6"/>
+    <text x="80" y="66" class="bnd">mtmd 外环：media → embedding（raw 数据不进 KV cache，只有 embedding 行进主链路）</text>
+
+    <g>
+      <!-- row 1: ①..④ -->
+      <rect x="80" y="82" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="98" cy="100" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="93" y="105" class="flowS" fill="#9a4a06">1</text>
+      <text x="116" y="105" class="flowT">文件 / 字节</text>
+      <text x="94" y="127" class="flowS">JPG / PNG / GIF</text>
+      <text x="94" y="143" class="flowS">WAV / MP3 / FLAC / MP4</text>
+
+      <rect x="318" y="82" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="336" cy="100" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="331" y="105" class="flowS" fill="#9a4a06">2</text>
+      <text x="354" y="105" class="flowT">mtmd_bitmap</text>
+      <text x="332" y="127" class="flowS">RGB / PCM / voice rows</text>
+      <text x="332" y="143" class="flowS">id = sha256（可追踪 KV）</text>
+
+      <rect x="556" y="82" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="574" cy="100" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="569" y="105" class="flowS" fill="#9a4a06">3</text>
+      <text x="592" y="105" class="flowT">mtmd_tokenize</text>
+      <text x="570" y="127" class="flowS">&lt;__media__&gt; → chunk 序列</text>
+      <text x="570" y="143" class="flowS">文本 / 图像 / 音频 交错</text>
+
+      <rect x="794" y="82" width="192" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="812" cy="100" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="807" y="105" class="flowS" fill="#9a4a06">4</text>
+      <text x="830" y="105" class="flowT">按 chunk 预处理</text>
+      <text x="808" y="127" class="flowS">resize + normalize /</text>
+      <text x="808" y="143" class="flowS">log-mel / 切片</text>
+
+      <!-- row 2: ⑤..⑧ (snake: right to left) -->
+      <rect x="80" y="212" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="98" cy="230" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="93" y="235" class="flowS" fill="#9a4a06">5</text>
+      <text x="116" y="235" class="flowT">mtmd_encode</text>
+      <text x="94" y="257" class="flowS">subcontext-&gt;encode()</text>
+      <text x="94" y="273" class="flowS">warmup 图 / FA 解析</text>
+
+      <rect x="318" y="212" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="336" cy="230" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="331" y="235" class="flowS" fill="#9a4a06">6</text>
+      <text x="354" y="235" class="flowT">编码器图</text>
+      <text x="332" y="257" class="flowS">ViT / Conformer / 声码器</text>
+      <text x="332" y="273" class="flowS">非因果 attn（视需要）</text>
+
+      <rect x="556" y="212" width="214" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="574" cy="230" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="569" y="235" class="flowS" fill="#9a4a06">7</text>
+      <text x="592" y="235" class="flowT">输出 embedding</text>
+      <text x="570" y="257" class="flowS">行宽 = n_embd</text>
+      <text x="570" y="273" class="flowS">行数 = chunk 的 n_tokens</text>
+
+      <rect x="794" y="212" width="192" height="74" rx="8" fill="url(#gMtmdBox)" stroke="#d9a267"/>
+      <circle cx="812" cy="230" r="11" fill="#ffffff" stroke="#c2760a" stroke-width="1.4"/>
+      <text x="807" y="235" class="flowS" fill="#9a4a06">8</text>
+      <text x="830" y="235" class="flowT">helper 设位置</text>
+      <text x="808" y="257" class="flowS">M-RoPE 2-D / 1-D</text>
+      <text x="808" y="273" class="flowS">非因果开关</text>
+
+      <!-- arrows in the gutters (visible, not covered by the fills) -->
+      <line x1="296" y1="119" x2="314" y2="119" stroke="#b4650a" stroke-width="2.8" marker-end="url(#arwO)"/>
+      <line x1="534" y1="119" x2="552" y2="119" stroke="#b4650a" stroke-width="2.8" marker-end="url(#arwO)"/>
+      <line x1="772" y1="119" x2="790" y2="119" stroke="#b4650a" stroke-width="2.8" marker-end="url(#arwO)"/>
+      <line x1="534" y1="249" x2="552" y2="249" stroke="#b4650a" stroke-width="2.8" marker-end="url(#arwO)"/>
+      <line x1="296" y1="249" x2="314" y2="249" stroke="#b4650a" stroke-width="2.8" marker-end="url(#arwO)"/>
+
+      <!-- snake: down the right edge, back along row 2, then down into the main path -->
+      <path d="M890,156 L890,190 L890,196" fill="none" stroke="#c2760a" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="M80,286 L66,286 L66,196" fill="none" stroke="#c2760a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arwO)"/>
+      <path d="M890,286 L890,308 L742,308" fill="none" stroke="#c2760a" stroke-width="2" stroke-dasharray="5 4"/>
+      <line x1="720" y1="310" x2="720" y2="376" stroke="#b4650a" stroke-width="3" marker-end="url(#arwO)"/>
+    </g>
+
+    <text x="446" y="352" class="bnd">media embeddings + pos 送入 llama_decode（唯一跨界点）</text>
+
+    <!-- text path -->
+    <rect x="120" y="386" width="230" height="30" rx="15" fill="#0b6e86" stroke="#22d3ee"/>
+    <text x="136" y="406" class="flowT">文本 token（直接进主链路）</text>
+    <line x1="350" y1="401" x2="446" y2="401" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arwB)"/>
+
+    <!-- llama inner -->
+    <rect x="450" y="386" width="550" height="30" rx="15" fill="#0b6e86" stroke="#22d3ee"/>
+    <text x="466" y="406" class="flowT">llama_decode：文本 token 批 与 媒体 embd 批 可以混在同一个 batch</text>
+
+    <!-- llama loop -->
+    <rect x="60" y="446" width="940" height="150" rx="12" fill="none" stroke="#22d3ee" stroke-dasharray="8 6" stroke-width="1.6"/>
+    <text x="80" y="470" class="bnd" fill="#67e8f9">libllama 内环：KV cache + decoder 前向 + 采样</text>
+    <g>
+      <rect x="80" y="484" width="270" height="62" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="94" y="508" class="flowT">decoder 前向 + KV cache</text>
+      <text x="94" y="527" class="flowS">attention 看到历史文本 + 本次媒体行</text>
+
+      <rect x="374" y="484" width="240" height="62" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="388" y="508" class="flowT">logits → 采样</text>
+      <text x="388" y="527" class="flowS">sampler / grammar / spec</text>
+
+      <rect x="638" y="484" width="342" height="62" rx="8" fill="url(#gLlamaBox)" stroke="#67e8f9"/>
+      <text x="652" y="508" class="flowT">输出：文本 token（或音频帧）</text>
+      <text x="652" y="527" class="flowS">TTS 时由 mtmd_helper_gen_audio 接管音频阶段</text>
+    </g>
+    <line x1="350" y1="515" x2="370" y2="515" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arwB)"/>
+    <line x1="614" y1="515" x2="634" y2="515" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#arwB)"/>
+    <path d="M700,546 L700,568 L180,568 L180,546" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arwB)"/>
+    <text x="300" y="583" class="noteSm" fill="#0b6e86">自回归：新 token 回填 KV cache 继续 decode</text>
+
+    <!-- ggml bottom shared -->
+    <line x1="530" y1="596" x2="530" y2="626" stroke="#3f9d58" stroke-width="2" marker-end="url(#arwG)"/>
+    <rect x="60" y="628" width="940" height="40" rx="10" fill="url(#gGgml)" stroke="#3f9d58"/>
+    <text x="80" y="653" class="layerSub" fill="#2f7d46">两侧的图都在这一层执行（同一 scheduler / device / compute buffer），上层谁在“内/外”只决定职责，不决定资源</text>
+
+    <!-- key difference callout -->
+    <rect x="1030" y="42" width="350" height="546" rx="12" fill="#ffffff" stroke="#d5dbe3"/>
+    <text x="1052" y="72" class="layer" font-size="16">怎么读这张图</text>
+    <line x1="1052" y1="86" x2="1358" y2="86" stroke="#e4e8ef"/>
+
+    <text x="1052" y="114" class="note" fill="#b45309">mtmd 在“外”</text>
+    <text x="1052" y="136" class="noteSm">· 输入侧：文件/字节/视频帧</text>
+    <text x="1052" y="155" class="noteSm">· 产出：embedding 行 + pos 语义</text>
+    <text x="1052" y="174" class="noteSm">· 不拥有 KV cache，不采样</text>
+    <text x="1052" y="193" class="noteSm">· 不修改 libllama 任何代码</text>
+
+    <text x="1052" y="226" class="note" fill="#67e8f9">libllama 在“内”</text>
+    <text x="1052" y="248" class="noteSm">· 唯一的主链路：decode→logits</text>
+    <text x="1052" y="267" class="noteSm">· 持有 KV cache 与采样器</text>
+    <text x="1052" y="286" class="noteSm">· 对“这段 embd 是图还是音频”无感</text>
+    <text x="1052" y="305" class="noteSm">· 也能独立跑纯文本（mctx=NULL）</text>
+
+    <text x="1052" y="338" class="note" fill="#2f8a4a">ggml 在“下”</text>
+    <text x="1052" y="360" class="noteSm">· 两侧共享 scheduler/device</text>
+    <text x="1052" y="379" class="noteSm">· warmup 决定 compute buffer 上限</text>
+
+    <line x1="1052" y1="400" x2="1358" y2="400" stroke="#e4e8ef"/>
+    <text x="1052" y="426" class="note" fill="#b45309">边界只有一处</text>
+    <text x="1052" y="448" class="noteSm">“float* embedding + pos”</text>
+    <text x="1052" y="467" class="noteSm">即 mtmd_get_output_embd() 与</text>
+    <text x="1052" y="486" class="noteSm">mtmd_helper_decode_image_chunk()</text>
+    <text x="1052" y="505" class="noteSm">这是多模态唯一“进入”主链路的口子</text>
+
+    <line x1="1052" y1="524" x2="1358" y2="524" stroke="#e4e8ef"/>
+    <text x="1052" y="550" class="noteSm" fill="#334155">推论：多模态出问题，先判断是“外环编码”</text>
+    <text x="1052" y="568" class="noteSm" fill="#334155">（图/预处理/位置）还是“内环主链路”</text>
+  </g>
+
+  <!-- footer -->
+  <text x="60" y="1740" class="noteSm">源码依据：tools/mtmd/mtmd.cpp · mtmd-model.cpp · mtmd-subcontext.cpp · mtmd-graph.cpp · common/chat · tools/server/server-context.cpp｜commit 6790357</text>
+</svg>
