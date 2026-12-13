@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="536" viewBox="0 0 940 536" font-family="PingFang SC, Noto Sans SC, Hiragino Sans GB, sans-serif">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5a6a"/>
+    </marker>
+  </defs>
+  <rect width="940" height="536" fill="#ffffff"/>
+
+  <text x="24" y="30" font-size="17" font-weight="700" fill="#1f2933">图 1 · KV-Cache 从 ggml 张量到 NPU 地址空间</text>
+  <text x="24" y="52" font-size="12" fill="#5b6b7c">示意：16 层模型、q8_0 KV；实际块数与大小由 kv_size / 类型 / GGML_HEXAGON_MBUF 决定</text>
+
+  <!-- Row A -->
+  <text x="24" y="88" font-size="13" font-weight="700" fill="#1f2933">① llama.cpp 层：每层一对 3D 张量</text>
+  <g font-size="12" text-anchor="middle">
+    <rect x="24" y="98" width="164" height="46" rx="6" fill="#eaf2fb" stroke="#7aa6d6"/>
+    <text x="106" y="118" fill="#1f2933" font-weight="600">cache_k_l0</text>
+    <text x="106" y="135" fill="#5b6b7c" font-size="11">[n_embd_k_gqa, kv, 1]</text>
+
+    <rect x="204" y="98" width="164" height="46" rx="6" fill="#eaf2fb" stroke="#7aa6d6"/>
+    <text x="286" y="118" fill="#1f2933" font-weight="600">cache_v_l0</text>
+    <text x="286" y="135" fill="#5b6b7c" font-size="11">同形状（FA 模式不转置）</text>
+
+    <rect x="384" y="98" width="164" height="46" rx="6" fill="#eaf2fb" stroke="#7aa6d6"/>
+    <text x="466" y="118" fill="#1f2933" font-weight="600">cache_k_l1</text>
+    <text x="466" y="135" fill="#5b6b7c" font-size="11">F16 / Q8_0</text>
+
+    <rect x="564" y="98" width="164" height="46" rx="6" fill="#eaf2fb" stroke="#7aa6d6"/>
+    <text x="646" y="118" fill="#1f2933" font-weight="600">cache_v_l1</text>
+    <text x="646" y="135" fill="#5b6b7c" font-size="11">…</text>
+
+    <rect x="744" y="98" width="172" height="46" rx="6" fill="#f4f6f8" stroke="#aab7c4" stroke-dasharray="4 3"/>
+    <text x="830" y="118" fill="#5b6b7c" font-weight="600">共 2 × n_layer 个</text>
+    <text x="830" y="135" fill="#5b6b7c" font-size="11">（各层可类型不同）</text>
+  </g>
+
+  <line x1="470" y1="148" x2="470" y2="176" stroke="#4a5a6a" stroke-width="1.6" marker-end="url(#a1)"/>
+  <text x="484" y="168" font-size="12" fill="#4a5a6a">alloc_buffer_n：按层聚合，≤ 1 GiB / 块</text>
+
+  <!-- Row B -->
+  <text x="24" y="200" font-size="13" font-weight="700" fill="#1f2933">② 分配计划：同一层的 K + V 是一个 unit，连续装箱</text>
+  <g font-size="12">
+    <rect x="24" y="210" width="284" height="112" rx="8" fill="#e8f6ee" stroke="#6fbf94"/>
+    <text x="36" y="231" font-size="12" font-weight="700" fill="#1f2933">chunk #0 · 1 GiB · fd 41</text>
+    <g text-anchor="middle" font-size="11">
+      <rect x="36" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="74" y="257">L0 K+V</text>
+      <rect x="120" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="158" y="257">L1 K+V</text>
+      <rect x="204" y="240" width="92" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="250" y="257">L2 K+V</text>
+      <rect x="36" y="274" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="74" y="291">L3 K+V</text>
+      <rect x="120" y="274" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="158" y="291">L4 K+V</text>
+      <rect x="204" y="274" width="92" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="250" y="291">L5 K+V</text>
+    </g>
+
+    <rect x="328" y="210" width="284" height="112" rx="8" fill="#e8f6ee" stroke="#6fbf94"/>
+    <text x="340" y="231" font-size="12" font-weight="700" fill="#1f2933">chunk #1 · 1 GiB · fd 42</text>
+    <g text-anchor="middle" font-size="11">
+      <rect x="340" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="378" y="257">L6 K+V</text>
+      <rect x="424" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="462" y="257">L7 K+V</text>
+      <rect x="508" y="240" width="92" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="554" y="257">L8 K+V</text>
+      <rect x="340" y="274" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="378" y="291">L9 K+V</text>
+      <rect x="424" y="274" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="462" y="291">L10 K+V</text>
+      <rect x="508" y="274" width="92" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="554" y="291">L11 K+V</text>
+    </g>
+
+    <rect x="632" y="210" width="284" height="112" rx="8" fill="#e8f6ee" stroke="#6fbf94"/>
+    <text x="644" y="231" font-size="12" font-weight="700" fill="#1f2933">chunk #2 · fd 43</text>
+    <g text-anchor="middle" font-size="11">
+      <rect x="644" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="682" y="257">L12 K+V</text>
+      <rect x="728" y="240" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="766" y="257">L13 K+V</text>
+      <rect x="812" y="240" width="92" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="858" y="257">L14 K+V</text>
+      <rect x="644" y="274" width="76" height="26" rx="4" fill="#ffffff" stroke="#6fbf94"/><text x="682" y="291">L15 K+V</text>
+      <rect x="728" y="274" width="176" height="26" rx="4" fill="#f4f6f8" stroke="#aab7c4" stroke-dasharray="4 3"/><text x="816" y="291" fill="#5b6b7c">视 kv_size 继续追加</text>
+    </g>
+  </g>
+
+  <line x1="470" y1="322" x2="470" y2="350" stroke="#4a5a6a" stroke-width="1.6" marker-end="url(#a1)"/>
+  <text x="484" y="338" font-size="11.5" fill="#4a5a6a">每个 chunk = 一个 rpcmem 块（DMA-BUF fd）</text>
+  <text x="484" y="353" font-size="11.5" fill="#4a5a6a">首次被 op 引用时 fastrpc_mmap（延迟映射）</text>
+
+  <!-- Row C -->
+  <text x="24" y="374" font-size="13" font-weight="700" fill="#1f2933">③ 映射：fd → session 的 32 位 IOVA</text>
+  <g font-size="11" fill="#5b6b7c" text-anchor="middle">
+    <rect x="24" y="384" width="284" height="38" rx="6" fill="#f4f6f8" stroke="#aab7c4"/>
+    <text x="166" y="408">fd 41 · 4K + 4K guard · 128 B 对齐</text>
+    <rect x="328" y="384" width="284" height="38" rx="6" fill="#f4f6f8" stroke="#aab7c4"/>
+    <text x="470" y="408">fd 42 · v81+ 时按 2 MiB 对齐</text>
+    <rect x="632" y="384" width="284" height="38" rx="6" fill="#f4f6f8" stroke="#aab7c4"/>
+    <text x="774" y="408">fd 43</text>
+  </g>
+
+  <!-- Row D -->
+  <text x="24" y="454" font-size="13" font-weight="700" fill="#1f2933">④ 单个 HTP session 的 IOVA 窗口：≤ 3.125 GiB（32 位）</text>
+  <g font-size="11" text-anchor="middle">
+    <rect x="24" y="464" width="132" height="42" fill="#fff1dc" stroke="#e0b06a"/>
+    <text x="90" y="483" fill="#1f2933" font-weight="600">shm + fence</text>
+    <text x="90" y="498" fill="#5b6b7c">pinned</text>
+
+    <rect x="156" y="464" width="250" height="42" fill="#dff3e7" stroke="#6fbf94"/>
+    <text x="281" y="483" fill="#1f2933" font-weight="600">KV chunk #0</text>
+    <text x="281" y="498" fill="#5b6b7c">32-bit 映射</text>
+
+    <rect x="406" y="464" width="250" height="42" fill="#dff3e7" stroke="#6fbf94"/>
+    <text x="531" y="483" fill="#1f2933" font-weight="600">KV chunk #1</text>
+    <text x="531" y="498" fill="#5b6b7c">32-bit 映射</text>
+
+    <rect x="656" y="464" width="120" height="42" fill="#dff3e7" stroke="#6fbf94"/>
+    <text x="716" y="483" fill="#1f2933" font-weight="600">KV #2</text>
+    <text x="716" y="498" fill="#5b6b7c">32-bit</text>
+
+    <rect x="776" y="464" width="140" height="42" fill="#eef1f5" stroke="#aab7c4" stroke-dasharray="4 3"/>
+    <text x="846" y="483" fill="#1f2933" font-weight="600">权重 / 计算</text>
+    <text x="846" y="498" fill="#5b6b7c">v81+ 可走 64 位</text>
+  </g>
+
+  <text x="24" y="524" font-size="12" fill="#5b6b7c">KV 永远用 32 位映射，权重在 v81+ 可用 extended（64 位）DMA —— 长上下文时 KV 是窗口的主要占用者。</text>
+</svg>
