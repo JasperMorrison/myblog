@@ -13,11 +13,14 @@ author: Jasper
 
 llama.cpp 从 2023 年的 LLaVA 支持起步，如今已经能把图像、音频、视频喂给语言模型，甚至能直接生成语音。这套能力并不在 `libllama` 里，而是被拆成了一个独立子工程 `libmtmd`。本文基于 `tools/mtmd/` 约 3.6 万行源码（commit `6790357`），回答四个问题：多模态到底“挂”在哪一层？mmproj 里装了什么？一次图文/语音请求在代码里怎么流动？为什么这套架构能把模型扩到上百个 projector 还不崩？
 
-[![llama.cpp 多模态总框架](/images/AI/llama-cpp-multimodal-overview.svg)](/images/AI/llama-cpp-multimodal-overview.svg)
-
 > **AI 生成说明**：本文由 AI 根据公开资料整理生成；数据与结论请以原始论文和实测为准。
 
+
+
+
 ## 0. 结论速览
+
+
 
 1. **多模态不是“改 libllama”，而是“在外面套一层”**。`libmtmd` 只做一件事：把图像/音频/视频编码成文本模型能吃的 embedding，交给 `libllama`。`libllama` 始终只认 token 和 embedding，对“这段输入是像素还是音频”一无所知。
 2. **两个 GGUF 是硬约定**：普通文本模型 + **mmproj**（多模态投影器）。mmproj 里装着视觉/音频编码器、投影层，甚至 TTS 的声码器；没有它，文本模型完全不具备多模态能力。
@@ -55,7 +58,13 @@ tools/mtmd/
 
 ## 2. 总体分层：谁在外、谁在内
 
-先看那张总框架图的 A 部分，自下而上只有四层：
+先看总框架图：A 部分是分层调用关系，B 部分是一次请求的主链路。
+
+[![llama.cpp 多模态总框架](/images/AI/llama-cpp-multimodal-overview.svg)](/images/AI/llama-cpp-multimodal-overview.svg)
+
+*图 2-1：llama.cpp 多模态总框架。A 部分标出 libmtmd 在“外”、libllama 在“内”，橙色虚线是主链路边界；B 部分是一次请求里媒体走外环、文本走内环，在 `llama_decode` 汇合。点击图片可看原始尺寸。*
+
+自下而上只有四层：
 
 ```
 应用层   llama-server / llama-cli / llama-mtmd-cli / llama-tts
