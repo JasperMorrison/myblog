@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1000" width="1280" height="1000" role="img" aria-labelledby="title desc">
+  <title id="title">llama.cpp MoE 分层架构</title>
+  <desc id="desc">从 GGUF 张量、图构建、ggml 算子、后端 kernel 到运行时调度与专家缓存的五层架构图。</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2f7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.05" r="0.5">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-6%" y="-6%" width="112%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-sm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/>
+    </marker>
+    <style>
+      .cn { font-family: 'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif; }
+      .mono { font-family: 'SF Mono','JetBrains Mono','Menlo','Consolas',monospace; }
+      .title { font-size: 30px; font-weight: 700; fill: #0f172a; letter-spacing: .5px; }
+      .sub { font-size: 14px; fill: #64748b; }
+      .badge { font-size: 12px; fill: #4338ca; font-weight: 600; }
+      .layer-title { font-size: 19px; font-weight: 600; fill: #0f172a; }
+      .src { font-size: 11px; fill: #94a3b8; }
+      .num { font-size: 13px; font-weight: 700; }
+      .chip-title { font-size: 13px; font-weight: 600; }
+      .chip-body { font-size: 11px; fill: #475569; }
+      .mono-sm { font-size: 11px; }
+      .flow { font-size: 13px; fill: #334155; font-weight: 500; }
+      .col-title { font-size: 14px; font-weight: 600; fill: #0f172a; }
+      .col-body { font-size: 11.5px; fill: #475569; }
+      .card-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+      .card-title { font-size: 15.5px; font-weight: 600; fill: #0f172a; }
+      .card-body { font-size: 11.5px; fill: #475569; }
+      .foot { font-size: 10.5px; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="1000" fill="url(#bg)"/>
+  <rect width="1280" height="1000" fill="url(#glow)"/>
+
+  <!-- header -->
+  <g class="cn">
+    <text x="64" y="62" class="title">llama.cpp 的 MoE 分层架构</text>
+    <text x="64" y="92" class="sub">从 GGUF 张量到 CPU / GPU 协同执行 · 五层视角</text>
+  </g>
+  <g>
+    <rect x="1004" y="44" width="212" height="30" rx="15" fill="#eef2ff" stroke="#c7d2fe"/>
+    <text x="1110" y="63" text-anchor="middle" class="cn badge">b13235 · 源码静态调研</text>
+  </g>
+
+  <!-- left rail -->
+  <line x1="110" y1="199" x2="110" y2="767" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="3 5"/>
+
+  <!-- ===================== LAYER 1 ===================== -->
+  <g class="cn">
+    <rect x="180" y="140" width="1020" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="140" width="6" height="118" rx="3" fill="#4f46e5"/>
+    <circle cx="110" cy="199" r="20" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="110" y="204" text-anchor="middle" class="num" fill="#4f46e5">01</text>
+
+    <text x="214" y="174" class="layer-title">模型描述层 <tspan fill="#94a3b8" font-weight="400">·</tspan> GGUF / hparams</text>
+    <text x="1176" y="172" text-anchor="end" class="mono src">src/llama-arch.cpp · src/llama-model.cpp</text>
+
+    <rect x="214" y="188" width="480" height="54" rx="9" fill="#eef2ff" stroke="#e0e7ff"/>
+    <text x="230" y="208" class="chip-title" fill="#3730a3">3D 专家张量</text>
+    <text x="230" y="228" class="mono mono-sm" fill="#4f46e5">ffn_gate_exps / up_exps / down_exps  [d, f, E]</text>
+
+    <rect x="710" y="188" width="466" height="54" rx="9" fill="#f0fdfa" stroke="#ccfbf1"/>
+    <text x="726" y="208" class="chip-title" fill="#115e59">路由与超参</text>
+    <text x="726" y="228" class="mono mono-sm" fill="#0f766e">n_expert · n_expert_used · n_groups · gating</text>
+  </g>
+
+  <line x1="690" y1="260" x2="690" y2="279" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ===================== LAYER 2 ===================== -->
+  <g class="cn">
+    <rect x="180" y="282" width="1020" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="282" width="6" height="118" rx="3" fill="#0d9488"/>
+    <circle cx="110" cy="341" r="20" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+    <text x="110" y="346" text-anchor="middle" class="num" fill="#0d9488">02</text>
+
+    <text x="214" y="316" class="layer-title">图构建层 <tspan fill="#94a3b8" font-weight="400">·</tspan> build_moe_ffn</text>
+    <text x="1176" y="314" text-anchor="end" class="mono src">src/llama-graph.cpp:2418-2839</text>
+
+    <rect x="214" y="342" width="200" height="40" rx="20" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="314" y="367" text-anchor="middle" class="flow">路由 logits</text>
+    <rect x="438" y="342" width="200" height="40" rx="20" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="538" y="367" text-anchor="middle" class="flow">top-k / 权重</text>
+    <rect x="662" y="342" width="200" height="40" rx="20" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="762" y="367" text-anchor="middle" class="flow">专家 FFN</text>
+    <rect x="886" y="342" width="200" height="40" rx="20" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="986" y="367" text-anchor="middle" class="flow">加权聚合</text>
+
+    <line x1="418" y1="362" x2="432" y2="362" stroke="#cbd5e1" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <line x1="642" y1="362" x2="656" y2="362" stroke="#cbd5e1" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <line x1="866" y1="362" x2="880" y2="362" stroke="#cbd5e1" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+  </g>
+
+  <line x1="690" y1="402" x2="690" y2="421" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ===================== LAYER 3 ===================== -->
+  <g class="cn">
+    <rect x="180" y="424" width="1020" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="424" width="6" height="118" rx="3" fill="#d97706"/>
+    <circle cx="110" cy="483" r="20" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <text x="110" y="488" text-anchor="middle" class="num" fill="#d97706">03</text>
+
+    <text x="214" y="458" class="layer-title">算子层 <tspan fill="#94a3b8" font-weight="400">·</tspan> ggml</text>
+    <text x="1176" y="456" text-anchor="end" class="mono src">ggml/include/ggml.h:356 · ggml/src/ggml.c</text>
+
+    <text x="214" y="497" class="flow" fill="#92400e">路由</text>
+    <rect x="252" y="480" width="86" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="295" y="497" text-anchor="middle" class="mono mono-sm" fill="#92400e">MUL_MAT</text>
+    <line x1="340" y1="493" x2="352" y2="493" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="354" y="480" width="150" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="429" y="497" text-anchor="middle" class="mono mono-sm" fill="#92400e">SOFT_MAX / SIGMOID</text>
+    <line x1="506" y1="493" x2="518" y2="493" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="520" y="480" width="112" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="576" y="497" text-anchor="middle" class="mono mono-sm" fill="#92400e">ARGSORT_TOPK</text>
+    <line x1="634" y1="493" x2="646" y2="493" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="648" y="480" width="84" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="690" y="497" text-anchor="middle" class="mono mono-sm" fill="#92400e">GET_ROWS</text>
+
+    <text x="214" y="533" class="flow" fill="#92400e">专家</text>
+    <rect x="252" y="516" width="158" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="331" y="533" text-anchor="middle" class="mono mono-sm" fill="#92400e">MUL_MAT_ID ×2–3</text>
+    <line x1="412" y1="529" x2="424" y2="529" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="426" y="516" width="56" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="454" y="533" text-anchor="middle" class="mono mono-sm" fill="#92400e">GLU</text>
+    <line x1="484" y1="529" x2="496" y2="529" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="498" y="516" width="74" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="535" y="533" text-anchor="middle" class="mono mono-sm" fill="#92400e">ADD_ID</text>
+    <line x1="574" y1="529" x2="586" y2="529" stroke="#fcd34d" stroke-width="1.4" marker-end="url(#arrow-sm)"/>
+    <rect x="588" y="516" width="92" height="26" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="634" y="533" text-anchor="middle" class="mono mono-sm" fill="#92400e">ADD ×(K−1)</text>
+
+    <rect x="800" y="470" width="376" height="62" rx="9" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="816" y="490" class="chip-title" fill="#92400e">核心：MUL_MAT_ID（带 ids 的批量 GEMM）</text>
+    <text x="816" y="508" class="mono" font-size="10.5" fill="#b45309">out[f,k,t] = Σd W[d,f,ids[k,t]] · x[d,k,t]</text>
+    <text x="816" y="524" class="mono" font-size="10.5" fill="#b45309">ids = −1 → 该行输出清零</text>
+  </g>
+
+  <line x1="690" y1="544" x2="690" y2="563" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ===================== LAYER 4 ===================== -->
+  <g class="cn">
+    <rect x="180" y="566" width="1020" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="566" width="6" height="118" rx="3" fill="#e11d48"/>
+    <circle cx="110" cy="625" r="20" fill="#ffffff" stroke="#e11d48" stroke-width="2"/>
+    <text x="110" y="630" text-anchor="middle" class="num" fill="#e11d48">04</text>
+
+    <text x="214" y="600" class="layer-title">后端 kernel <tspan fill="#94a3b8" font-weight="400">·</tspan> 同一算子，不同实现</text>
+    <text x="1176" y="598" text-anchor="end" class="mono src">ggml-cpu · ggml-cuda · ggml-metal · ggml-vulkan · ggml-sycl</text>
+
+    <line x1="520" y1="614" x2="520" y2="670" stroke="#f1f5f9" stroke-width="1.5"/>
+    <line x1="800" y1="614" x2="800" y2="670" stroke="#f1f5f9" stroke-width="1.5"/>
+
+    <circle cx="204" cy="624" r="3.5" fill="#e11d48"/>
+    <text x="214" y="629" class="col-title">CPU</text>
+    <text x="214" y="650" class="col-body">按专家计数排序</text>
+    <text x="214" y="668" class="col-body">每专家 GEMM + 工作窃取</text>
+
+    <circle cx="534" cy="624" r="3.5" fill="#e11d48"/>
+    <text x="544" y="629" class="col-title">CUDA</text>
+    <text x="544" y="650" class="col-body">设备端 tile 表</text>
+    <text x="544" y="668" class="col-body">MMQ / MMVQ + top-k · GLU 融合</text>
+
+    <circle cx="814" cy="624" r="3.5" fill="#e11d48"/>
+    <text x="824" y="629" class="col-title">Metal / Vulkan / SYCL / …</text>
+    <text x="824" y="650" class="col-body">映射表 / device grouped GEMM</text>
+    <text x="824" y="668" class="col-body">按量化类型与形状回退</text>
+  </g>
+
+  <line x1="690" y1="686" x2="690" y2="705" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ===================== LAYER 5 ===================== -->
+  <g class="cn">
+    <rect x="180" y="708" width="1020" height="118" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="708" width="6" height="118" rx="3" fill="#0284c7"/>
+    <circle cx="110" cy="767" r="20" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="110" y="772" text-anchor="middle" class="num" fill="#0284c7">05</text>
+
+    <text x="214" y="742" class="layer-title">运行时 <tspan fill="#94a3b8" font-weight="400">·</tspan> 调度 / 卸载 / 缓存</text>
+    <text x="1176" y="740" text-anchor="end" class="mono src">src/llama-context.cpp · src/llama-moe-cache.cpp</text>
+
+    <rect x="214" y="758" width="330" height="50" rx="9" fill="#f0f9ff" stroke="#e0f2fe"/>
+    <text x="230" y="778" class="chip-title" fill="#075985">调度器</text>
+    <text x="230" y="796" class="chip-body">按权重位置切图；大 batch GPU 抢 op</text>
+
+    <rect x="562" y="758" width="330" height="50" rx="9" fill="#f0f9ff" stroke="#e0f2fe"/>
+    <text x="578" y="778" class="chip-title" fill="#075985">专家卸载</text>
+    <text x="578" y="796" class="mono" font-size="11" fill="#0369a1">-cmoe · -ncmoe N · -ot regex</text>
+
+    <rect x="910" y="758" width="266" height="50" rx="9" fill="#f0f9ff" stroke="#e0f2fe"/>
+    <text x="926" y="778" class="chip-title" fill="#075985">专家缓存</text>
+    <text x="926" y="796" class="mono" font-size="10.5" fill="#0369a1">LRU + CRF · slot 寻址 · direct I/O</text>
+  </g>
+
+  <!-- ===================== decisions ===================== -->
+  <g class="cn">
+    <rect x="180" y="856" width="500" height="112" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="180" y="856" width="5" height="112" rx="2.5" fill="#4f46e5"/>
+    <text x="206" y="884" class="card-label" fill="#4f46e5">架构性决定 A</text>
+    <text x="206" y="910" class="card-title">3D 专家权重 + 带 ids 的算子</text>
+    <text x="206" y="934" class="card-body">量化 block 不跨专家边界；gather 折进 kernel，</text>
+    <text x="206" y="950" class="card-body">避免显式 permute / unpermute。</text>
+
+    <rect x="700" y="856" width="500" height="112" rx="14" fill="#ffffff" stroke="#e2e8f0" filter="url(#shadow)"/>
+    <rect x="700" y="856" width="5" height="112" rx="2.5" fill="#0284c7"/>
+    <text x="726" y="884" class="card-label" fill="#0284c7">架构性决定 B</text>
+    <text x="726" y="910" class="card-title">权重放置 = 计算位置</text>
+    <text x="726" y="934" class="card-body">专家放 CPU 不是 fallback：权重不动、激活往返；</text>
+    <text x="726" y="950" class="card-body">大 batch 才按需上传选中的专家。</text>
+  </g>
+
+  <text x="180" y="988" class="cn foot">箭头 = 数据 / 控制流 · 行号对应 b13235（HEAD 6790357） · 详见 llama-cpp-moe-architecture.md</text>
+</svg>
