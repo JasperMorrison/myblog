@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llama.cpp Hexagon 后端 · 全景视图</title>
+<style>
+  :root{
+    --bg:#f5f6fa;
+    --paper:#ffffff;
+    --ink:#111827;
+    --muted:#5b6478;
+    --line:#e3e6ef;
+    --violet:#6c5ce7;
+    --violet-soft:#f1edff;
+    --teal:#0e9f92;
+    --teal-soft:#e6faf7;
+    --amber:#c47b0a;
+    --amber-soft:#fff6e3;
+    --rose:#d9486b;
+    --rose-soft:#ffeef3;
+    --blue:#2563eb;
+    --blue-soft:#eaf1ff;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+    --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--violet);text-decoration:none}
+  code,.mono{font-family:var(--mono);font-size:.86em}
+  code{background:#f0f1f7;border:1px solid #e6e8f2;border-radius:5px;padding:1px 5px;color:#3b3f57;white-space:nowrap}
+
+  .hero{background:
+      radial-gradient(1200px 420px at 15% -10%, rgba(108,92,231,.55), transparent 60%),
+      radial-gradient(900px 380px at 90% 0%, rgba(14,159,146,.35), transparent 55%),
+      linear-gradient(160deg,#0c1024 0%,#141a35 55%,#101528 100%);
+    color:#fff;padding:54px 32px 40px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 78%);pointer-events:none}
+  .hero-in{max-width:1160px;margin:0 auto;position:relative;z-index:1}
+  .overline{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b9b6ff;font-weight:600}
+  h1{font-size:44px;line-height:1.15;margin:14px 0 10px;letter-spacing:-.01em;font-weight:800}
+  h1 .thin{font-weight:300;color:#cfd3ff}
+  .lede{max-width:820px;color:#c9cee4;font-size:16px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .meta span{font-size:12px;color:#d7dbf0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:30px}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:22px;line-height:1.2;font-weight:750;color:#fff}
+  .stat small{display:block;color:#aeb5d4;font-size:11.5px;margin-top:2px;letter-spacing:.02em}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1160px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 20px}
+  nav a{color:#4b5568;font-size:13px;padding:13px 12px;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+  nav a:hover{color:var(--violet);border-bottom-color:#d9d3ff}
+  nav a.active{color:var(--violet);border-bottom-color:var(--violet)}
+
+  main{max-width:1160px;margin:0 auto;padding:34px 20px 70px}
+  section{margin:0 0 58px;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+  .sec-no{font-family:var(--mono);font-size:12px;color:#9aa1b5;letter-spacing:.1em}
+  h2{font-size:27px;margin:0;letter-spacing:-.01em}
+  .sec-sub{color:var(--muted);margin:4px 0 20px;max-width:900px}
+  h3{font-size:17px;margin:26px 0 10px}
+  p{margin:10px 0}
+  ul{margin:8px 0 8px 20px;padding:0}
+  li{margin:5px 0}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b93a8;font-weight:700}
+  .mini{font-size:13px;color:var(--muted)}
+  .src{font-family:var(--mono);font-size:11px;color:#8a91a6;margin-top:10px;display:block}
+
+  .diagram{position:relative;background:
+      radial-gradient(circle at 1px 1px, #dfe3ee 1px, transparent 0) 0 0/22px 22px,
+      #fbfcff;
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:18px 0}
+  .lane{position:absolute;border:1.5px dashed #cbd2e4;border-radius:16px;background:rgba(255,255,255,.55);z-index:0}
+  .lane > .lane-t{position:absolute;left:14px;top:-11px;background:#fff;border:1px solid #dfe3ee;border-radius:999px;padding:2px 10px;font-size:11px;color:#6b7280;letter-spacing:.04em;font-weight:600}
+  .node{position:absolute;z-index:2;border-radius:12px;border:1.4px solid;padding:9px 11px;overflow:hidden;
+    box-shadow:0 1px 1px rgba(16,24,40,.03),0 4px 12px rgba(16,24,40,.05);display:flex;flex-direction:column;justify-content:center}
+  .node .nt{font-weight:700;font-size:13px;line-height:1.35}
+  .node .ns{font-size:11px;color:#5d6478;margin-top:3px;line-height:1.45}
+  .node ul{margin:5px 0 0 14px}
+  .node li{font-size:10.5px;line-height:1.5;margin:2px 0;color:#4a5064}
+  .node.app{background:#eef2ff;border-color:#b9c4ff}
+  .node.app .nt{color:#343d9e}
+  .node.core{background:#e8f4ff;border-color:#a9d3fb}
+  .node.core .nt{color:#0b5394}
+  .node.host{background:#f5efff;border-color:#d2bdfb}
+  .node.host .nt{color:#5b21b6}
+  .node.tr{background:#fff5df;border-color:#f6cf7c}
+  .node.tr .nt{color:#8a5a00}
+  .node.dsp{background:#e6faf7;border-color:#96e2d7}
+  .node.dsp .nt{color:#0b6b62}
+  .node.hw{background:#ffeef3;border-color:#f7b6c8}
+  .node.hw .nt{color:#9c1f45}
+  .node.plain{background:#fff;border-color:#d8deea}
+  .node.plain .nt{color:#2b3247}
+  .node.ghost{background:rgba(255,255,255,.72);border-style:dashed;border-color:#c8d0e2}
+  .node.ghost .nt{color:#4b5568}
+  .node.sm{padding:6px 9px}
+  .node.sm .nt{font-size:11.5px}
+
+  svg.wires{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+  .wire{fill:none;stroke:#8f98b3;stroke-width:1.6}
+  .wire.dash{stroke-dasharray:5 5}
+  .wire.strong{stroke:#6c5ce7;stroke-width:2}
+  .wire.teal{stroke:#0e9f92}
+  .wire.amber{stroke:#c47b0a}
+  .wlabel{font-family:var(--sans);font-size:10.5px;fill:#5b6478;paint-order:stroke;stroke:#fbfcff;stroke-width:4px;stroke-linejoin:round}
+  .wlabel.mono{font-family:var(--mono);font-size:10px}
+  marker#arrow path{fill:#8f98b3}
+  marker#arrowV path{fill:#6c5ce7}
+  marker#arrowT path{fill:#0e9f92}
+  marker#arrowA path{fill:#c47b0a}
+
+  .seq{position:relative;background:#fbfcff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:18px 0}
+  .actor{position:absolute;z-index:3;border-radius:10px;padding:7px 10px;text-align:center;font-size:12px;font-weight:700;border:1.4px solid;background:#fff}
+  .life{position:absolute;border-left:1.5px dashed #cbd2e4;z-index:0}
+  .msg{position:absolute;z-index:3;font-size:11px;color:#374151;background:#fbfcff;padding:2px 6px;border-radius:5px;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 0 0 3px #fbfcff}
+  .msgnum{position:absolute;z-index:4;width:18px;height:18px;border-radius:50%;background:#fff;border:1.4px solid #b9c0d4;color:#5b6478;font-size:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);transform:translate(-50%,-50%)}
+  .note{position:absolute;z-index:3;background:#fffbe9;border:1px solid #f1d789;border-radius:8px;padding:5px 9px;font-size:10.5px;color:#6b4e00;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f7f8fc;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#6b7280;font-weight:700}
+  tr:last-child td{border-bottom:none}
+  td code{white-space:nowrap}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid;margin:0 3px 3px 0;white-space:nowrap}
+  .tag.v{background:var(--violet-soft);border-color:#d8ceff;color:#5b21b6}
+  .tag.t{background:var(--teal-soft);border-color:#b8ece5;color:#0b6b62}
+  .tag.a{background:var(--amber-soft);border-color:#f4d9a2;color:#8a5a00}
+  .tag.r{background:var(--rose-soft);border-color:#f7c2d0;color:#9c1f45}
+  .tag.b{background:var(--blue-soft);border-color:#c3d6ff;color:#1d4ed8}
+
+  pre{background:#0f1428;color:#dbe1f5;border-radius:12px;padding:16px 18px;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.65;border:1px solid #1d2645}
+  pre .c{color:#7d88ad}
+  pre .k{color:#9d8cff}
+  pre .g{color:#5fd3c4}
+
+  .note-box{display:flex;gap:12px;background:#f7f5ff;border:1px solid #e0d9ff;border-radius:12px;padding:14px 16px;margin:14px 0}
+  .note-box .ico{flex:0 0 26px;height:26px;border-radius:8px;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .note-box p{margin:0;font-size:13.5px;color:#3f3b5c}
+
+  .iova{position:relative;height:74px;border-radius:12px;border:1px solid #cfd8ea;background:repeating-linear-gradient(90deg,#f3f6fd,#f3f6fd 18px,#fff 18px,#fff 36px);overflow:hidden;margin:10px 0 6px}
+  .iova .seg{position:absolute;top:8px;bottom:8px;border-radius:7px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;overflow:hidden;white-space:nowrap}
+  .iova .axis{position:absolute;left:0;right:0;bottom:-1px;height:16px;font-size:9px;color:#98a0b5;font-family:var(--mono)}
+
+  .timeline{display:grid;grid-template-columns:110px repeat(8,1fr);gap:3px;font-size:10px;margin-top:10px}
+  .timeline .lab{color:#6b7280;font-size:10.5px;display:flex;align-items:center;font-family:var(--mono)}
+  .timeline .blk{border-radius:5px;padding:4px 6px;color:#fff;font-weight:700;text-align:center;font-size:9.5px;line-height:1.9;white-space:nowrap;overflow:hidden}
+  .timeline .tick{color:#a0a7ba;text-align:center;font-family:var(--mono);font-size:9px}
+
+  footer{border-top:1px solid var(--line);background:#fff;padding:26px 20px;color:#7b8398;font-size:12px}
+  footer .wrap{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:900px){
+    h1{font-size:32px}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .g2,.g3,.g4{grid-template-columns:1fr}
+    .diagram{overflow:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="overline">research · llama.cpp backend · htp</div>
+    <h1>Hexagon 视图 <span class="thin">/ 从 ggml 图到 HVX·HMX</span></h1>
+    <p class="lede">一张图看清 llama.cpp Hexagon 后端的通信机制、编译流水线、执行时序与算子映射：host 侧把 Transformer 图编译成批描述符，DSP 侧用一条 switch 解释执行，中间隔着 FastRPC、dspqueue 与共享 DDR 三张网。</p>
+    <div class="meta">
+      <span>commit 6790357</span>
+      <span>2026-12-12</span>
+      <span>ggml/src/ggml-hexagon · ~105k LOC</span>
+      <span>hexagon v73 / v75 / v79 / v81 / v85</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>2</b><small>host / DSP 两个 .so</small></div>
+      <div class="stat"><b>3</b><small>控制 / 数据 / 内存三张网</small></div>
+      <div class="stat"><b>2048</b><small>ops per batch</small></div>
+      <div class="stat"><b>32×32</b><small>权重 tile 几何</small></div>
+      <div class="stat"><b>8 MB</b><small>VTCM（典型）</small></div>
+      <div class="stat"><b>3.5 GB</b><small>单 session IOVA</small></div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#overview" class="active">01 全景</a>
+    <a href="#comm">02 通信</a>
+    <a href="#flow">03 时序</a>
+    <a href="#modules">04 模块</a>
+    <a href="#llm">05 LLM 图与算子</a>
+    <a href="#mm">06 矩阵乘</a>
+    <a href="#memory">07 内存</a>
+    <a href="#tune">08 调优与边界</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================ 01 ============================ -->
+<section id="overview">
+  <div class="sec-head"><span class="sec-no">01</span><h2>全景：两端、三面、一条编译流水线</h2></div>
+  <p class="sec-sub">Hexagon 后端不是"逐算子 RPC"，而是把整张图编译、打包、投递，再在 DSP 上解释执行。上层看到的仍是一个普通的 ggml GPU device。</p>
+
+  <div class="diagram" id="d-layers" style="height:1132px"></div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <div class="kicker">compile</div>
+      <h3 style="margin-top:6px">图编译</h3>
+      <p class="mini">权重懒重排为 32×32 tile；算子融合；内部 F32 激活降为 F16；每个算子 host 预算 <code>kernel_params</code>。结果按 <code>graph-&gt;uid</code> 缓存，后续帧直接重放。</p>
+      <span class="src">htp-repack · htp-fusion · htp-lower · htp-kparams</span>
+    </div>
+    <div class="card">
+      <div class="kicker">batch</div>
+      <h3 style="margin-top:6px">批调度</h3>
+      <p class="mini">opnode 序列化成 <code>htp_op_desc</code>，攒满 2048 个或放不下时 flush；最多 8 个 batch 在途；响应严格按 seq 有序。</p>
+      <span class="src">ggml-hexagon.cpp:1345 · :1981 · :2029</span>
+    </div>
+    <div class="card">
+      <div class="kicker">interpret</div>
+      <h3 style="margin-top:6px">批解释</h3>
+      <p class="mini">DSP 主线程逐条 <code>execute_op()</code>，把行/块/头分给 HVX 线程组或 HMX 队列；DMA 双缓冲贯穿始终。</p>
+      <span class="src">htp/main.c:938 · htp/work-queue.c</span>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <div class="ico">i</div>
+    <p><b>一句话记忆：</b>host 是"编译器 + 调度器"，DSP 是"解释器 + 内核库"，中间是"共享内存里的一个 batch"。所有复杂度都来自让这三者重叠起来。</p>
+  </div>
+</section>
+
+<!-- ============================ 02 ============================ -->
+<section id="comm">
+  <div class="sec-head"><span class="sec-no">02</span><h2>通信：三张网各司其职</h2></div>
+  <p class="sec-sub">控制面建立世界，数据面传递每帧，内存面让两边看到同一块 DDR。把这三件事混在一起，是理解这个后端最常见的误区。</p>
+
+  <div class="diagram" id="d-comm" style="height:690px"></div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <div class="kicker">control plane</div>
+      <h3 style="margin-top:6px">FastRPC / htp_iface</h3>
+      <ul class="mini">
+        <li>7 个 IDL 方法：<code>start/stop/mmap/munmap/profiler/etm/hwinfo</code></li>
+        <li>只在会话建立、退出、VTCM 变更、profiling 时调用</li>
+        <li><code>start()</code> 导入 dspqueue、分配 VTCM、拉起线程、设置 DCVS / HMX 时钟</li>
+      </ul>
+      <span class="src">htp/htp_iface.idl · main.c:442</span>
+    </div>
+    <div class="card">
+      <div class="kicker">data plane</div>
+      <h3 style="margin-top:6px">dspqueue</h3>
+      <ul class="mini">
+        <li>host <code>create → export</code>，DSP <code>import</code>，得到一条双向队列</li>
+        <li>每个 batch：1 条 24B 带内消息 + 1 个 fd buffer</li>
+        <li>buffer 指向 pinned 共享内存 slot，内容 = bufs[] + tensors[] + ops[]</li>
+      </ul>
+      <span class="src">ggml-hexagon.cpp:1877 · :1960</span>
+    </div>
+  </div>
+
+  <h3>一个 batch 的线上格式</h3>
+  <pre><span class="c">// host 侧：dspqueue_write(queue, 0, 1, &amp;dbuf, sizeof(req), &amp;req)</span>
+req  = { seq, n_bufs, n_tensors, n_ops, n_traces }        <span class="c">// 24B，带内消息</span>
+dbuf = { ptr, fd, offset, size, FLUSH_SENDER|INVALIDATE_RECIPIENT }
+
+slot = <span class="k">bufs</span>[n_bufs]      <span class="c">// { base, size, flags, fd }</span>
+     | <span class="k">tensors</span>[n_tensors] <span class="c">// { data(offset), size, type, bi, ti, ne[4], nb[4] }</span>
+     | <span class="k">ops</span>[n_ops]          <span class="c">// { opcode, params[16], kernel_params[32], src[10], dst[4] }</span>
+     | <span class="k">profs</span>[n_ops]        <span class="c">// 可选</span>
+     | <span class="k">traces</span>[...]        <span class="c">// 可选</span>
+
+<span class="c">// DSP 侧：prep_op_bufs(fd → VA) → prep_tensors(offset → VA) → execute_op</span></pre>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><div class="kicker">flow control</div><h3 style="margin-top:6px">8 个 batch 在途</h3><p class="mini"><code>opt_opqueue=8</code>；<code>seq</code> 单调递增，响应必须按序；host 可全轮询 / 阻塞 / 混合轮询。</p></div>
+    <div class="card"><div class="kicker">zero copy</div><h3 style="margin-top:6px">没有 device memcpy</h3><p class="mini">权重/KV/中间结果都在共享 DDR；DSP 只做 <code>fd → VA</code> 映射，host 直接 memcpy 读结果。</p></div>
+    <div class="card"><div class="kicker">sync</div><h3 style="margin-top:6px">fence slot</h3><p class="mini">多设备用 128B 对齐的共享内存原子槽 + <code>dccleaninva</code> + 单调 seq，实现跨会话 barrier。</p></div>
+  </div>
+</section>
+
+<!-- ============================ 03 ============================ -->
+<section id="flow">
+  <div class="sec-head"><span class="sec-no">03</span><h2>时序：一帧推理发生了什么</h2></div>
+  <p class="sec-sub">关键结论：graph_compute 是异步的。它只负责把 op 塞进队列；真正等待发生在 synchronize 或队列满时。</p>
+
+  <div class="seq" id="d-seq" style="height:930px"></div>
+
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card"><div class="kicker">phase 1</div><h3 style="margin-top:6px">建图</h3><p class="mini">llama_graph 构建 Transformer 图；scheduler 用 <code>supports_op</code> 切分，HTP 部分形成一个 split。</p></div>
+    <div class="card"><div class="kicker">phase 2</div><h3 style="margin-top:6px">编译</h3><p class="mini">首帧：repack → fusion tag → kparams → fusion → lower；结果缓存到 <code>cached_nodes</code>。</p></div>
+    <div class="card"><div class="kicker">phase 3</div><h3 style="margin-top:6px">投递</h3><p class="mini">每个 opnode 序列化；满 2048 或放不下就 flush；dspqueue_write 一次投递。</p></div>
+    <div class="card"><div class="kicker">phase 4</div><h3 style="margin-top:6px">执行 / 回读</h3><p class="mini">DSP 逐 op 执行；host 在 synchronize 后直接从共享内存读 logits。</p></div>
+  </div>
+</section>
+
+<!-- ============================ 04 ============================ -->
+<section id="modules">
+  <div class="sec-head"><span class="sec-no">04</span><h2>模块：谁依赖谁</h2></div>
+  <p class="sec-sub">Host 侧 7 个 C++ 编译单元，DSP 侧一个主程序 + 40 余个算子文件。两侧只通过 <code>htp/htp-ops.h</code> 的 POD 协议耦合，没有共享 C++ 对象。</p>
+
+  <div class="diagram" id="d-modules" style="height:780px"></div>
+
+  <table style="margin-top:18px">
+    <thead><tr><th style="width:22%">模块</th><th style="width:8%">侧</th><th>职责</th><th style="width:26%">关键依赖</th></tr></thead>
+    <tbody>
+      <tr><td><code>ggml-hexagon.cpp</code></td><td>host</td><td>注册/设备/缓冲、graph_compute、opbatch、opqueue、多设备</td><td>opnode · fusion · lower · kparams · repack · drv</td></tr>
+      <tr><td><code>htp-kparams.cpp</code></td><td>host</td><td>op 映射、每个算子的 kernel 参数求解与 dry-run 支持判定</td><td>全部算子语义</td></tr>
+      <tr><td><code>htp-fusion.cpp</code></td><td>host</td><td>相邻 + 回溯融合，20 个融合 flag</td><td>各 op solver</td></tr>
+      <tr><td><code>htp-lower.cpp</code></td><td>host</td><td>F32→F16 激活、维度折叠、in-place 别名判定</td><td>kparams</td></tr>
+      <tr><td><code>htp-repack.cpp</code></td><td>host</td><td>权重 ↔ 32×32 tile</td><td>htp-tensor.h</td></tr>
+      <tr><td><code>htp/main.c</code></td><td>DSP</td><td>IDL、VTCM、线程池、opbatch 处理、execute_op</td><td>htp-ctx · 全部 op</td></tr>
+      <tr><td><code>htp/htp-ops.h</code></td><td>共享</td><td>opcode、类型、buffer/tensor/op 描述符、batch 协议</td><td>—</td></tr>
+      <tr><td><code>htp/*-ops.c</code></td><td>DSP</td><td>约 40 个算子实现</td><td>hvx-*.h / hmx-*.h</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 05 ============================ -->
+<section id="llm">
+  <div class="sec-head"><span class="sec-no">05</span><h2>LLM 图 → Hexagon 算子</h2></div>
+  <p class="sec-sub">一个 decoder layer 在 ggml 里约 13–14 个节点，经过融合后落到 HTP 上通常只剩 8–10 个 opcode。融合不是"把两个 op 塞进一个 op"，而是生成一个新的专用 opcode。</p>
+
+  <div class="diagram" id="d-llm" style="height:820px"></div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <div class="kicker">opcode map</div>
+      <h3 style="margin-top:6px">核心算子映射</h3>
+      <table style="border:none">
+        <tbody>
+          <tr><td><code>MUL_MAT</code></td><td>→</td><td><span class="tag v">MUL_MAT</span><span class="tag t">HVX / HMX</span></td></tr>
+          <tr><td><code>MUL_MAT × N</code></td><td>→</td><td><span class="tag v">MUL_MAT_NX</span><span class="tag t">共享激活</span></td></tr>
+          <tr><td><code>MUL_MAT + ADD</code></td><td>→</td><td><span class="tag v">MUL_MAT_ADD</span><span class="tag a">融合</span></td></tr>
+          <tr><td><code>RMS_NORM + MUL</code></td><td>→</td><td><span class="tag v">RMS_NORM_MUL</span><span class="tag a">融合</span></td></tr>
+          <tr><td><code>ROPE</code></td><td>→</td><td><span class="tag v">ROPE</span><span class="tag t">原地</span></td></tr>
+          <tr><td><code>FLASH_ATTN_EXT</code></td><td>→</td><td><span class="tag v">FLASH_ATTN_EXT</span><span class="tag t">HMX/HVX</span></td></tr>
+          <tr><td><code>GLU / SWIGLU</code></td><td>→</td><td><span class="tag v">GLU_SWIGLU</span><span class="tag t">HVX</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="kicker">fusion</div>
+      <h3 style="margin-top:6px">一层里最常见的融合</h3>
+      <p class="mini"><span class="tag a">RMS_NORM+MUL</span><span class="tag a">MUL_MAT+ADD</span><span class="tag a">MUL_MAT_NX</span><span class="tag a">MUL_MAT_NX_GLU</span><span class="tag a">RMS_NORM_MUL_MM</span></p>
+      <ul class="mini">
+        <li><b>QKV</b>：三个 matmul 共享 attn_norm 输出 → 一个 <code>MUL_MAT_NX</code>（3 个权重、1 次激活量化）</li>
+        <li><b>gate/up</b>：共享 ffn_norm 输出 → <code>MUL_MAT_NX</code>，再与 SwiGLU 合成 <code>MUL_MAT_NX_GLU</code></li>
+        <li><b>残差</b>：<code>MUL_MAT</code> 后的 ADD 折进 epilogue → <code>MUL_MAT_ADD</code></li>
+        <li><b>norm</b>：单消费者时可整体吸收进下游 matmul 的 prologue</li>
+      </ul>
+      <span class="src">上限 HTP_OP_MAX_FUSED = 16</span>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <div class="ico">M</div>
+    <p><b>MoE / 线性注意力：</b><code>MUL_MAT_ID</code> 按 expert 分派；<code>SSM_CONV</code> + <code>SSM_SCAN</code> 覆盖 Mamba2；<code>GATED_DELTA_NET</code> 覆盖 Qwen3-Next；<code>LIGHTNING_INDEXER</code> / <code>DSV4_HC_*</code> 覆盖 DeepSeek 稀疏注意力。</p>
+  </div>
+</section>
+
+<!-- ============================ 06 ============================ -->
+<section id="mm">
+  <div class="sec-head"><span class="sec-no">06</span><h2>深潜：MUL_MAT 的一天</h2></div>
+  <p class="sec-sub">矩阵乘是唯一同时用满 DMA、VTCM、HVX、HMX 的算子。看懂它，其余算子都是它的简化版。</p>
+
+  <div class="diagram" id="d-mm" style="height:585px"></div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card">
+      <div class="kicker">geometry</div>
+      <h3 style="margin-top:6px">32×32 的地基</h3>
+      <p class="mini">权重按 <code>[N/32][K/32]</code> 个 tile 存放，tile 内是 4-K-grouped 字节序。一次 128B HVX load 覆盖 32 行的同一组 4 列。</p>
+      <span class="src">htp/htp-tensor.h:15 · htp-repack.cpp:299</span>
+    </div>
+    <div class="card">
+      <div class="kicker">solver</div>
+      <h3 style="margin-top:6px">分块是解出来的</h3>
+      <p class="mini">给定 VTCM 预算，枚举 <code>nc</code> 与 <code>act_hvx</code>，解出 <code>mc</code>，按 m/n block 成本+尾部浪费+tile 面积评分，写入 <code>m_chunk/n_chunk/n_prefetch</code>。</p>
+      <span class="src">htp-kparams.cpp:835 · matmul-ops.h:1165</span>
+    </div>
+    <div class="card">
+      <div class="kicker">precision</div>
+      <h3 style="margin-top:6px">W8A8 + FWHT</h3>
+      <p class="mini">权重现场转 int8（K-group 2048），激活 4 行一步量化；沿 K 做 block-32 Hadamard 旋转摊平离群值，默认对 Q6_K/Q8_0/F8_E4M3 开启。</p>
+      <span class="src">matmul-hmx-w8a8.c · htp-kparams.cpp:799</span>
+    </div>
+  </div>
+
+  <h3>decode（M ≤ 4）：HVX GEMV</h3>
+  <pre><span class="c">// 每个 HVX worker 负责一段 32 通道 tile</span>
+<span class="k">for</span> d <span class="k">in</span> 0..n_prefetch-1:  DMA(tile → slot d)
+<span class="k">for</span> ct <span class="k">in</span> [ct_start, ct_end):
+    w = dma_pop()                 <span class="c">// 等上一块权重</span>
+    vec_dot_32x1(w, act)          <span class="c">// vrmpy 反量化 + 点积</span>
+    DMA(next_tile → 同一个 slot)    <span class="c">// 环形复用</span>
+DMA write-back(dst slice)</pre>
+
+  <h3>prefill（M &gt; 32）：HMX 双流水</h3>
+  <pre><span class="c">// 一个 weight_dma 队列固定 FIFO: [W(i), B(i-1), O(i-2), W(i+1), B(i)]</span>
+push W(0), W(1)
+dequant W(0)
+hmx_push(task 0)
+<span class="k">for</span> i <span class="k">in</span> 1..n_chunk-1:
+    dma_pop() == W(i)             <span class="c">// 权重到达</span>
+    dequant W(i)                  <span class="c">// HVX 并行</span>
+    hmx_pop()                     <span class="c">// 等 i-1 完成</span>
+    hmx_push(task i)
+    transfer_output(i-1) + bias   <span class="c">// HVX epilogue</span>
+    DMA(out → dst)                <span class="c">// bypass L2</span>
+    push W(i+2)</pre>
+</section>
+
+<!-- ============================ 07 ============================ -->
+<section id="memory">
+  <div class="sec-head"><span class="sec-no">07</span><h2>内存：3.5GB 的滑动窗口</h2></div>
+  <p class="sec-sub">DSP 只有 32 位虚拟地址窗口。大模型不是"装不下"，而是"映射不下"——后端用运行时 map/unmap 把窗口变成滑块。</p>
+
+  <div class="card">
+    <div class="kicker">IOVA window · 3.2 GiB</div>
+    <div class="iova">
+      <div class="seg" style="left:1%;width:14%;background:#eef2ff;border-color:#b9c4ff;color:#343d9e">pinned shm</div>
+      <div class="seg" style="left:16%;width:18%;background:#f5efff;border-color:#d2bdfb;color:#5b21b6">layer 0-8 权重</div>
+      <div class="seg" style="left:35%;width:16%;background:#f5efff;border-color:#d2bdfb;color:#5b21b6">layer 9-17</div>
+      <div class="seg" style="left:52%;width:12%;background:#e6faf7;border-color:#96e2d7;color:#0b6b62">KV cache</div>
+      <div class="seg" style="left:65%;width:14%;background:#fff5df;border-color:#f6cf7c;color:#8a5a00">compute</div>
+      <div class="seg" style="left:80%;width:18%;background:#fff;border-color:#cbd2e4;color:#8b93a8;border-style:dashed">未映射（可换入）</div>
+    </div>
+    <p class="mini" style="margin:4px 0 0">host 按 buffer 大小降序映射；DSP 在 <code>prep_op_bufs()</code> 里复用/淘汰/defrag。扩展模式（v81+）用 40 位地址 + <code>HAP_mem_request</code> 绕过 32 位限制。</p>
+    <span class="src">ggml-hexagon.cpp:2167 · htp/main.c:1187</span>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><div class="kicker">pinned</div><h3 style="margin-top:6px">常驻</h3><p class="mini">opqueue + fence，会话期间一直映射。</p></div>
+    <div class="card"><div class="kicker">delayed</div><h3 style="margin-top:6px">懒映射</h3><p class="mini">权重/KV/计算 buffer 首次使用才映射，vm 压力时按需换出。</p></div>
+    <div class="card"><div class="kicker">guard</div><h3 style="margin-top:6px">尾部 4KB</h3><p class="mini">DDR 4KB guard page + VTCM 128B guard，HVX 全宽尾载入不越界。</p></div>
+  </div>
+</section>
+
+<!-- ============================ 08 ============================ -->
+<section id="tune">
+  <div class="sec-head"><span class="sec-no">08</span><h2>调优、观测与边界</h2></div>
+  <p class="sec-sub">默认配置偏吞吐（W8A8 + F16 中间激活）；精度敏感模型按官方表格逐级回退。多 session 只解决地址空间，不解决同核并行。</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="kicker">knobs</div>
+      <h3 style="margin-top:6px">常用开关</h3>
+      <table style="border:none">
+        <tbody>
+          <tr><td><code>MM_SELECT</code></td><td>3 = W8A8 HMX（默认）/ 2 = FP16 HMX / 1 = HVX</td></tr>
+          <tr><td><code>MM_FWHT</code></td><td>0 / 1 auto / 2 always</td></tr>
+          <tr><td><code>OPLOWER</code></td><td>1 = 内部 F32→F16</td></tr>
+          <tr><td><code>OPFUSION</code></td><td>1 = 全开（可按位掩码）</td></tr>
+          <tr><td><code>OPFILTER</code></td><td>正则禁用算子，强制回落 CPU</td></tr>
+          <tr><td><code>OPPOLL</code></td><td>0 阻塞 / 1 轮询 / N ms 混合</td></tr>
+          <tr><td><code>POWER_MODE</code></td><td>burst 默认；可降到 power_saver</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="kicker">observe</div>
+      <h3 style="margin-top:6px">观测</h3>
+      <ul class="mini">
+        <li><code>GGML_HEXAGON_VERBOSE=1</code>：每 op 的 shape / type / session / flags</li>
+        <li><code>GGML_HEXAGON_PROFILE=1|2|3</code>：usecs / cycles / PMU / trace</li>
+        <li><code>ggml-hexagon-profile.py</code>：把日志转成表</li>
+        <li><code>ggml-hexagon-inspect.py</code>：spill / 浮点提升 / 软除法 / 反汇编</li>
+        <li>Perfetto：<code>HTP_TRACE_EVT_*</code> 事件（DMA / HVX / HMX / FENCE）</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <div class="kicker">boundaries</div>
+      <h3 style="margin-top:6px">限制</h3>
+      <ul class="mini">
+        <li>实验性后端，日志标 <code>(experimental)</code></li>
+        <li>单 session 3.5GB IOVA；大模型需切分或换页</li>
+        <li>VTCM 跨 session 串行；不足时 op 回落 CPU</li>
+        <li>FA 只支持 F16 / Q8_0 KV，q4_0 会回落</li>
+        <li>W8A8 + F16 中间态有精度风险，需逐级降级</li>
+        <li>依赖驱动：unsigned PD / dspqueue / HAP_mmap2 / DMA64</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="kicker">topology</div>
+      <h3 style="margin-top:6px">多设备怎么选</h3>
+      <table style="border:none">
+        <tbody>
+          <tr><td><code>HTP0:0</code></td><td>单 session，&lt;3.5GB 最简</td></tr>
+          <tr><td><code>HTP0:0,HTP0:1</code></td><td>同核层切分，解决地址空间</td></tr>
+          <tr><td><code>HTP0:0,HTP1:0</code></td><td>跨物理核张量切分 + allreduce</td></tr>
+          <tr><td><code>HTP0[0-1]</code></td><td>后端内部行切分（mdev）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>基于 llama.cpp <code>6790357</code> 源码调研 · 所有结论可在 <code>ggml/src/ggml-hexagon/</code> 中复核</div>
+    <div>返回文章：<a href="/2026/12/13/llama-cpp-hexagon-backend/">llama.cpp Hexagon 后端剖析</a></div>
+  </div>
+</footer>
+
+<script>
+/* ---------- tiny diagram engine: HTML boxes + SVG wires ---------- */
+const DIAGRAMS = {};
+
+function anchor(n, side, pad){
+  pad = pad || 7;
+  switch(side){
+    case 't': return [n.x + n.w/2, n.y - pad];
+    case 'b': return [n.x + n.w/2, n.y + n.h + pad];
+    case 'l': return [n.x - pad, n.y + n.h/2];
+    case 'r': return [n.x + n.w + pad, n.y + n.h/2];
+    default:  return [n.x + n.w/2, n.y + n.h/2];
+  }
+}
+function pickSides(a, b){
+  const ax = a.x + a.w/2, ay = a.y + a.h/2, bx = b.x + b.w/2, by = b.y + b.h/2;
+  if (Math.abs(by - ay) >= Math.abs(bx - ax)) return by >= ay ? ['b','t'] : ['t','b'];
+  return bx >= ax ? ['r','l'] : ['l','r'];
+}
+function svgEl(tag, attrs){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function buildPath(p1, p2, s1, s2){
+  const [x1,y1] = p1, [x2,y2] = p2;
+  if (s1 === 'b' || s1 === 't'){
+    const my = (y1 + y2) / 2;
+    return `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+  }
+  const mx = (x1 + x2) / 2;
+  return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+}
+function makeCanvas(root){
+  root.innerHTML = '';
+  const c = document.createElement('div');
+  c.style.cssText = 'position:relative;transform-origin:0 0;';
+  root.appendChild(c);
+  return c;
+}
+function fitCanvas(root, canvas, w, h){
+  const avail = root.clientWidth || w;
+  let k = Math.min(1, avail / w);
+  if (k < 0.6) k = 1;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  if (k < 1){
+    canvas.style.transform = 'scale(' + k + ')';
+    root.style.width = (w * k) + 'px';
+    root.style.height = (h * k) + 'px';
+    root.style.marginLeft = 'auto';
+    root.style.marginRight = 'auto';
+    root.style.overflow = 'hidden';
+  } else {
+    canvas.style.transform = 'none';
+    root.style.width = '100%';
+    root.style.height = h + 'px';
+    root.style.overflowX = 'auto';
+  }
+}
+
+function renderDiagram(id){
+  const spec = DIAGRAMS[id];
+  const root = document.getElementById(id);
+  if (!spec || !root) return;
+  const canvas = makeCanvas(root);
+
+  // lanes behind
+  (spec.lanes || []).forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'lane';
+    d.style.cssText = `left:${l.x}px;top:${l.y}px;width:${l.w}px;height:${l.h}px;`;
+    if (l.t) d.innerHTML = `<span class="lane-t">${l.t}</span>`;
+    canvas.appendChild(d);
+  });
+
+  const svg = svgEl('svg', {class:'wires', width:spec.w, height:spec.h, viewBox:`0 0 ${spec.w} ${spec.h}`});
+  const defs = svgEl('defs', {});
+  [['arrow','#8f98b3'],['arrowV','#6c5ce7'],['arrowT','#0e9f92'],['arrowA','#c47b0a']].forEach(([idc,color])=>{
+    const m = svgEl('marker', {id:idc, viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'6', markerHeight:'6', orient:'auto-start-reverse'});
+    const p = svgEl('path', {d:'M 0 0 L 10 5 L 0 10 z', fill:color});
+    m.appendChild(p); defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  canvas.appendChild(svg);
+
+  const map = {};
+  (spec.nodes || []).forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'node ' + (n.kind || 'plain') + (n.sm ? ' sm' : '');
+    d.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;`;
+    let inner = `<div class="nt">${n.t}</div>`;
+    if (n.s) inner += `<div class="ns">${n.s}</div>`;
+    if (n.lines) inner += `<ul>${n.lines.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+    d.innerHTML = inner;
+    canvas.appendChild(d);
+    map[n.id] = n;
+  });
+
+  (spec.edges || []).forEach(e => {
+    const a = map[e.f], b = map[e.t];
+    if (!a || !b) return;
+    let s1 = e.fs, s2 = e.ts;
+    if (!s1 || !s2){ const p = pickSides(a,b); s1 = s1 || p[0]; s2 = s2 || p[1]; }
+    const p1 = anchor(a, s1), p2 = anchor(b, s2);
+    const path = svgEl('path', {
+      d: buildPath(p1, p2, s1, s2),
+      class: 'wire ' + (e.cls || ''),
+      'marker-end': `url(#${e.arrow || 'arrow'})`
+    });
+    if (e.via) path.setAttribute('d', e.via);
+    svg.appendChild(path);
+    if (e.l){
+      const t = svgEl('text', {
+        x: e.lx != null ? e.lx : (p1[0]+p2[0])/2,
+        y: e.ly != null ? e.ly : (p1[1]+p2[1])/2 - 5,
+        class: 'wlabel ' + (e.mono ? 'mono' : ''),
+        'text-anchor': 'middle'
+      });
+      t.textContent = e.l;
+      svg.appendChild(t);
+    }
+  });
+  fitCanvas(root, canvas, spec.w, spec.h);
+}
+
+/* ---------- sequence diagram ---------- */
+function renderSeq(id){
+  const spec = SEQS[id];
+  const root = document.getElementById(id);
+  if (!spec || !root) return;
+  const canvas = makeCanvas(root);
+
+  const ax = {}; spec.actors.forEach(a => ax[a.id] = a);
+  spec.actors.forEach(a => {
+    const h = document.createElement('div');
+    h.className = 'actor';
+    h.style.cssText = `left:${a.x - 62}px;top:14px;width:124px;height:38px;border-color:${a.c}66;color:${a.c};background:linear-gradient(180deg,#fff,#f7f8ff);`;
+    h.textContent = a.name;
+    canvas.appendChild(h);
+
+    const l = document.createElement('div');
+    l.className = 'life';
+    l.style.cssText = `left:${a.x}px;top:52px;height:${spec.h - 70}px;`;
+    canvas.appendChild(l);
+  });
+
+  spec.msgs.forEach((m, i) => {
+    const a = ax[m.f], b = ax[m.t];
+    if (!a || !b) return;
+    const y = m.y;
+    const svg = svgEl('svg', {class:'wires', width:spec.w, height:spec.h, style:`position:absolute;left:0;top:0;z-index:2`});
+    const defs = svgEl('defs', {});
+    const mk = svgEl('marker', {id:'sa'+i, viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'5.5', markerHeight:'5.5', orient:'auto-start-reverse'});
+    mk.appendChild(svgEl('path', {d:'M 0 0 L 10 5 L 0 10 z', fill: m.c || '#6b7280'}));
+    defs.appendChild(mk); svg.appendChild(defs);
+
+    if (a === b){
+      const x = a.x;
+      const d = `M ${x} ${y-6} C ${x+38} ${y-6}, ${x+38} ${y+16}, ${x} ${y+16}`;
+      svg.appendChild(svgEl('path', {d, class:'wire', stroke: m.c || '#6b7280', 'marker-end':`url(#sa${i})`}));
+    } else {
+      const x1 = a.x + (b.x > a.x ? 4 : -4), x2 = b.x + (b.x > a.x ? -6 : 6);
+      svg.appendChild(svgEl('line', {x1, y1:y, x2, y2:y, class:'wire' + (m.dash ? ' dash' : ''), stroke:(m.c||'#6b7280'), 'marker-end':`url(#sa${i})`}));
+    }
+    canvas.appendChild(svg);
+
+    const lab = document.createElement('div');
+    lab.className = 'msg';
+    if (a === b){
+      if (a.x > spec.w * 0.8){
+        lab.style.left = (a.x - 46) + 'px';
+        lab.style.transform = 'translate(-100%,-50%)';
+        lab.style.textAlign = 'right';
+      } else {
+        lab.style.left = (a.x + 46) + 'px';
+        lab.style.transform = 'translate(0,-50%)';
+        lab.style.textAlign = 'left';
+      }
+      lab.style.top = (y + 2) + 'px';
+    } else {
+      lab.style.left = ((a.x + b.x)/2) + 'px';
+      lab.style.top = (y - 9) + 'px';
+    }
+    lab.textContent = m.l;
+    canvas.appendChild(lab);
+
+    if (m.n != null){
+      const no = document.createElement('div');
+      no.className = 'msgnum';
+      no.style.left = (Math.min(a.x,b.x) - 14) + 'px';
+      no.style.top = (y - 12) + 'px';
+      no.textContent = m.n;
+      canvas.appendChild(no);
+    }
+    if (m.note){
+      const nt = document.createElement('div');
+      nt.className = 'note';
+      nt.style.left = (m.nx || (Math.max(a.x,b.x) + 10)) + 'px';
+      nt.style.top = (y + 4) + 'px';
+      nt.style.maxWidth = '260px';
+      nt.textContent = m.note;
+      canvas.appendChild(nt);
+    }
+  });
+  fitCanvas(root, canvas, spec.w, spec.h);
+}
+
+/* ============================================================
+   Diagram 1 — layered architecture
+   ============================================================ */
+DIAGRAMS['d-layers'] = {
+  w: 1160, h: 1132,
+  lanes: [
+    {x:24, y:16,  w:1112, h:96,  t:'应用 / 模型层'},
+    {x:24, y:140, w:1112, h:96,  t:'GGML 核心'},
+    {x:24, y:264, w:1112, h:280, t:'Host · libggml-hexagon.so'},
+    {x:24, y:572, w:1112, h:124, t:'通信 · FastRPC / dspqueue / RPCMEM'},
+    {x:24, y:724, w:1112, h:276, t:'DSP · libggml-htp-vNN.so'},
+    {x:24, y:1028,w:1112, h:88,  t:'硬件'}
+  ],
+  nodes: [
+    {id:'app', x:52, y:38, w:340, h:58, kind:'app', t:'llama-cli / llama-server', s:'llama_context · 采样 · KV cache'},
+    {id:'graph', x:412, y:38, w:330, h:58, kind:'app', t:'llama_graph', s:'Transformer 图构建（src/models/*.cpp）'},
+    {id:'ggml', x:762, y:38, w:346, h:58, kind:'app', t:'ggml_cgraph', s:'节点 + 张量 + op_params'},
+
+    {id:'alloc', x:52, y:162, w:340, h:58, kind:'core', t:'图内存分配器', s:'buffer type / usage / 生命周期'},
+    {id:'reg', x:412, y:162, w:330, h:58, kind:'core', t:'backend registry', s:'HTP / CPU / GPU 多后端'},
+    {id:'sched', x:762, y:162, w:346, h:58, kind:'core', t:'backend scheduler', s:'supports_op → graph split → graph_optimize'},
+
+    {id:'dev', x:52, y:312, w:250, h:196, kind:'host', t:'Registry / Device / Buffer', lines:['RPCMEM + DMA-BUF fd','fastrpc_mmap / HAP_mmap','3.5GB IOVA · guard page','pinned / delayed / extended']},
+    {id:'pass', x:322, y:312, w:270, h:196, kind:'host', t:'图变换 passes', lines:['repack → 32×32 tile','fusion tag + 图级融合','lower F32 → F16','kparams 预算（≤128B）']},
+    {id:'batch', x:612, y:312, w:248, h:196, kind:'host', t:'opnode / opbatch', lines:['2048 ops / batch','64 buffers','~65k tensors','vmem 预算检查']},
+    {id:'queue', x:880, y:312, w:228, h:196, kind:'host', t:'opqueue + dspqueue', lines:['8 个 slot 在途','seq 流控','poll / block','cache flush flags']},
+
+    {id:'rpc', x:52, y:606, w:330, h:64, kind:'tr', t:'FastRPC 控制面', s:'htp_iface IDL · 7 个方法'},
+    {id:'dq', x:402, y:606, w:330, h:64, kind:'tr', t:'dspqueue 数据面', s:'每批 1 次 write/read'},
+    {id:'mem', x:752, y:606, w:356, h:64, kind:'tr', t:'RPCMEM / mmap 内存面', s:'零拷贝共享 DDR'},
+
+    {id:'iface', x:48, y:766, w:204, h:200, kind:'dsp', t:'IDL skeleton', lines:['start / stop','mmap / munmap','profiler / etm','hwinfo']},
+    {id:'main', x:266, y:766, w:212, h:200, kind:'dsp', t:'main + dispatcher', lines:['dspqueue_peek','process_opbatch','prep bufs/tensors','execute_op switch']},
+    {id:'wq', x:492, y:766, w:200, h:200, kind:'dsp', t:'work queue', lines:['HVX × n','fork-join','worker 0 = main','16KB stack']},
+    {id:'hmx', x:706, y:766, w:196, h:200, kind:'dsp', t:'hmx queue', lines:['单消费者线程','HMX 32×32','与 HVX 并行','lock/unlock']},
+    {id:'dma', x:916, y:766, w:196, h:200, kind:'dsp', t:'DMA / VTCM', lines:['2D 描述符','双缓冲 pipeline','bypass L2','VTCM guard']},
+
+    {id:'l2', x:52, y:1046, w:120, h:54, kind:'hw', t:'L2', s:'~1MB'},
+    {id:'ddr', x:182, y:1046, w:120, h:54, kind:'hw', t:'DDR', s:'共享'},
+    {id:'hvx', x:492, y:1046, w:200, h:54, kind:'hw', t:'HVX 128B SIMD', s:'4 / 6 / 8 threads'},
+    {id:'hmxh', x:706, y:1046, w:196, h:54, kind:'hw', t:'HMX 32×32', s:'FP16 · INT8'},
+    {id:'vtcm', x:916, y:1046, w:200, h:54, kind:'hw', t:'VTCM 8MB', s:'片上 SRAM'}
+  ],
+  edges: [
+    {f:'app', t:'graph', fs:'r', ts:'l'},
+    {f:'graph', t:'ggml', fs:'r', ts:'l'},
+    {f:'ggml', t:'sched', fs:'b', ts:'t', l:'graph_compute', lx:870, ly:132, cls:'strong', arrow:'arrowV'},
+    {f:'sched', t:'dev', fs:'b', ts:'t', l:'一个 session = 一个 device', lx:556, ly:239, via:'M 935 220 L 935 246 L 177 246 L 177 312'},
+    {f:'dev', t:'pass', fs:'r', ts:'l'},
+    {f:'pass', t:'batch', fs:'r', ts:'l'},
+    {f:'batch', t:'queue', fs:'r', ts:'l'},
+    {f:'queue', t:'dq', fs:'b', ts:'t', l:'dspqueue_write', lx:780, ly:548, arrow:'arrowA', via:'M 994 508 L 994 556 L 567 556 L 567 606'},
+    {f:'dq', t:'main', fs:'b', ts:'t', l:'opbatch', lx:470, ly:693, arrow:'arrowA', via:'M 567 670 L 567 700 L 372 700 L 372 766'},
+    {f:'rpc', t:'iface', fs:'b', ts:'t', l:'会话级', lx:183, ly:693, via:'M 217 670 L 217 700 L 150 700 L 150 766'},
+    {f:'mem', t:'dma', fs:'b', ts:'t', l:'fd → VA', lx:1072, ly:693, via:'M 930 670 L 930 700 L 1014 700 L 1014 766'},
+    {f:'main', t:'wq', fs:'r', ts:'l', cls:'teal', arrow:'arrowT'},
+    {f:'main', t:'hmx', fs:'r', ts:'l', cls:'teal', arrow:'arrowT'},
+    {f:'wq', t:'hvx', fs:'b', ts:'t', cls:'teal', arrow:'arrowT'},
+    {f:'hmx', t:'hmxh', fs:'b', ts:'t', cls:'teal', arrow:'arrowT'},
+    {f:'dma', t:'vtcm', fs:'b', ts:'t', cls:'teal', arrow:'arrowT'}
+  ]
+};
+
+/* ============================================================
+   Diagram 2 — three planes
+   ============================================================ */
+DIAGRAMS['d-comm'] = {
+  w: 1160, h: 690,
+  lanes: [
+    {x:20, y:20,  w:1120, h:190, t:'① 控制面 · 建立世界'},
+    {x:20, y:240, w:1120, h:190, t:'② 数据面 · 每帧一次'},
+    {x:20, y:460, w:1120, h:200, t:'③ 内存面 · 让两边看到同一块 DDR'}
+  ],
+  nodes: [
+    {id:'c1', x:56,  y:76,  w:300, h:96, kind:'host', t:'Host backend', lines:['htp_iface_open / start','hwinfo / profiler','remote_session_control']},
+    {id:'c2', x:430, y:76,  w:300, h:96, kind:'tr',   t:'FastRPC IDL', lines:['htp_iface : remote_handle64','7 个 RPC 方法','会话级，~7 次']},
+    {id:'c3', x:804, y:76,  w:300, h:96, kind:'dsp',  t:'IDL skeleton', lines:['htp_iface_start()','import dspqueue','VTCM / 线程 / 时钟']},
+
+    {id:'d1', x:56,  y:296, w:300, h:96, kind:'host', t:'opbatch 组装', lines:['opnode → htp_op_desc','tensors 去重','写 pinned slot']},
+    {id:'d2', x:430, y:296, w:300, h:96, kind:'tr',   t:'dspqueue', lines:['req / rsp 两条队列','24B 带内消息','1 个 fd buffer']},
+    {id:'d3', x:804, y:296, w:300, h:96, kind:'dsp',  t:'process_opbatch', lines:['prep bufs / tensors','execute_op × N','rsp 写回同一 slot']},
+
+    {id:'m1', x:56,  y:516, w:300, h:96, kind:'host', t:'rpcmem_alloc2', lines:['DMA-BUF fd','CPU 可直接读写','4KB guard']},
+    {id:'m2', x:430, y:516, w:300, h:96, kind:'tr',   t:'mmap', lines:['fastrpc_mmap(DSP 侧 VA)','HAP_mmap2 / HAP_mem_request','32-bit / 40-bit']},
+    {id:'m3', x:804, y:516, w:300, h:96, kind:'dsp',  t:'DMA 直接读写', lines:['bypass L2','无 cache 一致性开销','tensor->data = VA']}
+  ],
+  edges: [
+    {f:'c1', t:'c2', fs:'r', ts:'l', l:'invoke', lx:400, ly:118},
+    {f:'c2', t:'c3', fs:'r', ts:'l', l:'start(queue_id)', lx:700, ly:118},
+    {f:'d1', t:'d2', fs:'r', ts:'l', l:'write', lx:400, ly:338, arrow:'arrowA'},
+    {f:'d2', t:'d3', fs:'r', ts:'l', l:'read', lx:770, ly:338, arrow:'arrowA'},
+    {f:'m1', t:'m2', fs:'r', ts:'l', l:'fd', lx:400, ly:558},
+    {f:'m2', t:'m3', fs:'r', ts:'l', l:'VA', lx:770, ly:558},
+    {f:'d3', t:'m3', fs:'b', ts:'t', l:'读写 DDR', lx:960, ly:476, cls:'dash', arrow:'arrowT'},
+    {f:'c3', t:'d3', fs:'b', ts:'t', l:'同一批 buffer', lx:960, ly:268, cls:'dash'}
+  ]
+};
+
+/* ============================================================
+   Diagram 4 — module dependencies
+   ============================================================ */
+DIAGRAMS['d-modules'] = {
+  w: 1160, h: 620,
+  lanes: [
+    {x:20, y:20, w:548, h:590, t:'Host · libggml-hexagon.so'},
+    {x:592, y:20, w:548, h:590, t:'DSP · libggml-htp-vNN.so'}
+  ],
+  nodes: [
+    {id:'main', x:44, y:64, w:500, h:84, kind:'host', t:'ggml-hexagon.cpp', s:'registry/device/buffer · graph_compute · opbatch/opqueue · 多设备'},
+    {id:'opn', x:44, y:178, w:236, h:74, kind:'host', t:'htp-opnode', s:'opnode 抽象 / 格式化'},
+    {id:'kp',  x:300, y:178, w:244, h:74, kind:'host', t:'htp-kparams', s:'op 映射 + 参数求解'},
+    {id:'fus', x:44, y:282, w:236, h:74, kind:'host', t:'htp-fusion', s:'相邻 + 回溯融合'},
+    {id:'low', x:300, y:282, w:244, h:74, kind:'host', t:'htp-lower', s:'F16 降精度 / 折叠'},
+    {id:'rep', x:44, y:386, w:236, h:74, kind:'host', t:'htp-repack', s:'32×32 tile 重排'},
+    {id:'drv', x:300, y:386, w:244, h:74, kind:'host', t:'htp-drv + libdl', s:'FastRPC / dspqueue 绑定'},
+    {id:'com', x:44, y:490, w:236, h:62, kind:'host', t:'htp-common.h', s:'flags / F16 视图'},
+    {id:'stub',x:300, y:490, w:244, h:62, kind:'host', t:'stub/', s:'无硬件 host 侧测试'},
+
+    {id:'dmain', x:616, y:64, w:500, h:84, kind:'dsp', t:'htp/main.c', s:'IDL 实现 · VTCM · 线程 · process_opbatch · execute_op'},
+    {id:'ops',   x:616, y:178, w:236, h:74, kind:'dsp', t:'htp/htp-ops.h', s:'线上协议（POD）'},
+    {id:'ctx',   x:872, y:178, w:244, h:74, kind:'dsp', t:'htp/htp-ctx.h', s:'context + op 入口'},
+    {id:'wq',    x:616, y:282, w:150, h:74, kind:'dsp', t:'work-queue', s:'HVX 池'},
+    {id:'hmxq',  x:780, y:282, w:150, h:74, kind:'dsp', t:'hmx-queue', s:'HMX 线程'},
+    {id:'dmq',   x:944, y:282, w:172, h:74, kind:'dsp', t:'dma-queue', s:'2D 描述符'},
+    {id:'mm',    x:616, y:386, w:236, h:74, kind:'dsp', t:'matmul-*.c', s:'HVX / HMX / W8A8'},
+    {id:'fa',    x:872, y:386, w:244, h:74, kind:'dsp', t:'flash-attn-ops.c', s:'QK · softmax · PV'},
+    {id:'hvxk',  x:616, y:490, w:236, h:62, kind:'dsp', t:'hvx-*.h', s:'SIMD 微内核'},
+    {id:'hmxk',  x:872, y:490, w:244, h:62, kind:'dsp', t:'hmx-*.h', s:'矩阵微内核'}
+  ],
+  edges: [
+    {f:'main', t:'opn', fs:'b', ts:'t'},
+    {f:'main', t:'kp',  fs:'b', ts:'t'},
+    {f:'opn',  t:'com', fs:'b', ts:'t'},
+    {f:'kp',   t:'low', fs:'b', ts:'t'},
+    {f:'fus',  t:'kp',  fs:'r', ts:'l'},
+    {f:'low',  t:'kp',  fs:'r', ts:'l', cls:'dash'},
+    {f:'rep',  t:'com', fs:'b', ts:'t'},
+    {f:'dmain', t:'ops', fs:'b', ts:'t'},
+    {f:'dmain', t:'ctx', fs:'b', ts:'t'},
+    {f:'ctx',   t:'wq',  fs:'b', ts:'t'},
+    {f:'ctx',   t:'hmxq',fs:'b', ts:'t'},
+    {f:'dmain', t:'dmq', fs:'b', ts:'t', cls:'dash'},
+    {f:'dmain', t:'mm',  fs:'b', ts:'t'},
+    {f:'dmain', t:'fa',  fs:'b', ts:'t'},
+    {f:'mm',    t:'hvxk',fs:'b', ts:'t'},
+    {f:'fa',    t:'hmxk',fs:'b', ts:'t'},
+    {f:'drv',   t:'dmain', fs:'r', ts:'l', cls:'strong', arrow:'arrowV', via:'M 544 423 L 580 423 L 580 106 L 616 106'}
+  ]
+};
+
+/* ============================================================
+   Diagram 5 — matmul pipeline
+   ============================================================ */
+DIAGRAMS['d-mm'] = {
+  w: 1160, h: 585,
+  lanes: [
+    {x:20, y:20, w:1120, h:150, t:'权重路径'},
+    {x:20, y:186, w:1120, h:170, t:'激活 / 输出路径'},
+    {x:20, y:372, w:1120, h:190, t:'流水线重叠（M > 32 时）'}
+  ],
+  nodes: [
+    {id:'ddrw', x:56, y:62, w:180, h:84, kind:'hw', t:'DDR 权重', s:'tiled 32×32'},
+    {id:'dmain', x:268, y:62, w:170, h:84, kind:'dsp', t:'DMA in', s:'2D 去 padding'},
+    {id:'w0', x:486, y:62, w:120, h:84, kind:'dsp', t:'W[0]', s:'VTCM slot'},
+    {id:'w1', x:614, y:62, w:120, h:84, kind:'dsp', t:'W[1]', s:'VTCM slot'},
+    {id:'w2', x:742, y:62, w:120, h:84, kind:'dsp', t:'W[2]', s:'VTCM slot'},
+    {id:'w3', x:870, y:62, w:120, h:84, kind:'dsp', t:'W[3]', s:'VTCM slot'},
+    {id:'deq', x:1008, y:62, w:110, h:84, kind:'dsp', t:'HVX 反量化', s:'→ int8/f16'},
+
+    {id:'ddra', x:56, y:226, w:180, h:84, kind:'hw', t:'DDR 激活', s:'M×K'},
+    {id:'ain', x:268, y:226, w:170, h:84, kind:'dsp', t:'DMA in', s:'行打包'},
+    {id:'act', x:486, y:226, w:170, h:84, kind:'dsp', t:'激活 tile', s:'K-group 2048'},
+    {id:'hmxn', x:700, y:226, w:180, h:84, kind:'dsp', t:'HMX 32×32', s:'u8 × s8'},
+    {id:'vtout', x:920, y:226, w:190, h:84, kind:'dsp', t:'VTCM out tile', s:'epilogue + bias'},
+
+    {id:'ddro', x:56, y:440, w:180, h:64, kind:'hw', t:'DDR 输出', s:'M×N'},
+    {id:'dout', x:268, y:440, w:170, h:64, kind:'dsp', t:'DMA out', s:'bypass L2'},
+    {id:'hmxq', x:486, y:440, w:180, h:64, kind:'dsp', t:'hmx queue', s:'异步任务'},
+    {id:'hpipe', x:700, y:440, w:410, h:64, kind:'ghost', t:'HMX 与 HVX 并行', s:'dequant / epilogue / DMA 重叠'}
+  ],
+  edges: [
+    {f:'ddrw', t:'dmain', fs:'r', ts:'l'},
+    {f:'dmain', t:'w0', fs:'r', ts:'l'},
+    {f:'w3', t:'deq', fs:'r', ts:'l'},
+    {f:'ddra', t:'ain', fs:'r', ts:'l'},
+    {f:'ain', t:'act', fs:'r', ts:'l'},
+    {f:'act', t:'hmxn', fs:'r', ts:'l'},
+    {f:'deq', t:'hmxn', fs:'b', ts:'r', l:'', cls:'dash'},
+    {f:'hmxn', t:'vtout', fs:'r', ts:'l'},
+    {f:'vtout', t:'dout', fs:'b', ts:'r', l:'', cls:'dash'},
+    {f:'dout', t:'ddro', fs:'l', ts:'r'},
+    {f:'hmxn', t:'hmxq', fs:'b', ts:'t', l:'task', lx:760, ly:398, cls:'strong', arrow:'arrowV'}
+  ]
+};
+
+/* ============================================================
+   Diagram 6 — LLM layer mapping
+   ============================================================ */
+DIAGRAMS['d-llm'] = {
+  w: 1160, h: 820,
+  lanes: [
+    {x:20, y:20, w:520, h:780, t:'GGML 图（decoder layer）'},
+    {x:620, y:20, w:520, h:780, t:'HTP opcode'}
+  ],
+  nodes: [
+    {id:'in', x:80, y:60, w:400, h:50, kind:'app', t:'inpL', s:'hidden state'},
+    {id:'n1', x:80, y:134, w:400, h:50, kind:'core', t:'RMS_NORM + MUL', s:'attn_norm'},
+    {id:'qkv', x:80, y:208, w:400, h:50, kind:'core', t:'MUL_MAT wq / wk / wv', s:'共享同一激活'},
+    {id:'rope', x:80, y:282, w:400, h:50, kind:'core', t:'ROPE × 2', s:'Q / K 原地'},
+    {id:'fa', x:80, y:356, w:400, h:50, kind:'core', t:'FLASH_ATTN_EXT', s:'KV cache + mask'},
+    {id:'wo', x:80, y:430, w:400, h:50, kind:'core', t:'MUL_MAT wo + ADD', s:'残差'},
+    {id:'n2', x:80, y:504, w:400, h:50, kind:'core', t:'RMS_NORM + MUL', s:'ffn_norm'},
+    {id:'gu', x:80, y:578, w:400, h:50, kind:'core', t:'MUL_MAT gate / up + GLU', s:'SwiGLU'},
+    {id:'dn', x:80, y:652, w:400, h:50, kind:'core', t:'MUL_MAT down + ADD', s:'残差'},
+    {id:'out',x:80, y:726, w:400, h:50, kind:'app', t:'l_out', s:'下一层 / 输出'},
+
+    {id:'o1', x:700, y:134, w:360, h:50, kind:'host', t:'RMS_NORM_MUL', s:'norm 融进乘法'},
+    {id:'o2', x:700, y:208, w:360, h:50, kind:'host', t:'MUL_MAT_NX', s:'3 权重 · 1 次激活量化'},
+    {id:'o3', x:700, y:282, w:360, h:50, kind:'host', t:'ROPE', s:'HVX · 原地'},
+    {id:'o4', x:700, y:356, w:360, h:50, kind:'host', t:'FLASH_ATTN_EXT', s:'HMX W8A8 / HVX'},
+    {id:'o5', x:700, y:430, w:360, h:50, kind:'host', t:'MUL_MAT_ADD', s:'bias / 残差进 epilogue'},
+    {id:'o6', x:700, y:504, w:360, h:50, kind:'host', t:'RMS_NORM_MUL', s:'可吸收进下游 matmul'},
+    {id:'o7', x:700, y:578, w:360, h:50, kind:'host', t:'MUL_MAT_NX_GLU', s:'gate+up+SwiGLU 一个 opcode'},
+    {id:'o8', x:700, y:652, w:360, h:50, kind:'host', t:'MUL_MAT_ADD', s:'down + 残差'}
+  ],
+  edges: [
+    {f:'in', t:'n1', fs:'b', ts:'t'},
+    {f:'n1', t:'qkv', fs:'b', ts:'t'},
+    {f:'qkv', t:'rope', fs:'b', ts:'t'},
+    {f:'rope', t:'fa', fs:'b', ts:'t'},
+    {f:'fa', t:'wo', fs:'b', ts:'t'},
+    {f:'wo', t:'n2', fs:'b', ts:'t'},
+    {f:'n2', t:'gu', fs:'b', ts:'t'},
+    {f:'gu', t:'dn', fs:'b', ts:'t'},
+    {f:'dn', t:'out', fs:'b', ts:'t'},
+    {f:'n1', t:'o1', fs:'r', ts:'l', l:'融合', lx:600, ly:154},
+    {f:'qkv', t:'o2', fs:'r', ts:'l', l:'融合', lx:600, ly:228},
+    {f:'rope', t:'o3', fs:'r', ts:'l'},
+    {f:'fa', t:'o4', fs:'r', ts:'l'},
+    {f:'wo', t:'o5', fs:'r', ts:'l', l:'融合', lx:600, ly:450},
+    {f:'n2', t:'o6', fs:'r', ts:'l', l:'融合', lx:600, ly:524},
+    {f:'gu', t:'o7', fs:'r', ts:'l', l:'融合', lx:600, ly:598},
+    {f:'dn', t:'o8', fs:'r', ts:'l', l:'融合', lx:600, ly:672}
+  ]
+};
+
+/* ============================================================
+   Sequence
+   ============================================================ */
+const SEQS = {
+  'd-seq': {
+    w: 1160, h: 930,
+    actors: [
+      {id:'llama', name:'llama.cpp / ggml', x:90,  c:'#3730a3'},
+      {id:'be',    name:'Hexagon backend',  x:300, c:'#5b21b6'},
+      {id:'shm',   name:'opqueue (shm)',    x:500, c:'#8a5a00'},
+      {id:'dq',    name:'dspqueue',         x:700, c:'#b45309'},
+      {id:'htp',   name:'HTP main',         x:880, c:'#0b6b62'},
+      {id:'kern',  name:'HVX / HMX',        x:1060,c:'#9c1f45'}
+    ],
+    msgs: [
+      {n:1, f:'llama', t:'be',   y:96,  l:'decode → graph_compute(split)'},
+      {n:2, f:'be',    t:'be',   y:140, l:'repack / fusion / lower / kparams', note:'仅首帧；之后按 graph uid 命中缓存', nx:372, dash:false},
+      {n:3, f:'be',    t:'shm',  y:196, l:'enqueue_op × N → htp_op_desc'},
+      {n:4, f:'be',    t:'be',   y:240, l:'batch 满 / 放不下 → flush'},
+      {n:5, f:'be',    t:'dq',   y:284, l:'dspqueue_write(req + fd)', c:'#c47b0a'},
+      {n:6, f:'dq',    t:'htp',  y:328, l:'peek / read', c:'#c47b0a'},
+      {n:7, f:'htp',   t:'htp',  y:372, l:'prep bufs / tensors（fd→VA）', note:'复用已有映射；必要时淘汰 + defrag', nx:952},
+      {n:8, f:'htp',   t:'kern', y:436, l:'work_queue_run(n_hvx)', c:'#0e9f92'},
+      {n:9, f:'kern',  t:'kern', y:480, l:'DMA → VTCM → HVX / HMX', c:'#0e9f92'},
+      {n:10,f:'htp',   t:'kern', y:524, l:'hmx_queue_push(task)', c:'#0e9f92', dash:true},
+      {n:11,f:'kern',  t:'htp',  y:568, l:'barrier / 完成', c:'#0e9f92', dash:true},
+      {n:12,f:'htp',   t:'dq',   y:612, l:'write(rsp)', c:'#0e9f92', dash:true},
+      {n:13,f:'dq',    t:'be',   y:656, l:'read(rsp)', c:'#8f98b3', dash:true},
+      {n:14,f:'be',    t:'llama',y:700, l:'graph_compute 返回（异步）', dash:true},
+      {n:15,f:'llama', t:'be',   y:744, l:'synchronize()'},
+      {n:16,f:'be',    t:'dq',   y:788, l:'flush 最后一个 batch', c:'#c47b0a', dash:true},
+      {n:17,f:'be',    t:'llama',y:832, l:'完成'},
+      {n:18,f:'llama', t:'llama',y:876, l:'get_tensor(logits) ← 共享内存，无需 device→host 拷贝'}
+    ]
+  }
+};
+
+/* ---------- render all ---------- */
+['d-layers','d-comm','d-modules','d-mm','d-llm'].forEach(renderDiagram);
+renderSeq('d-seq');
+
+/* ---------- nav active on scroll ---------- */
+const links = [...document.querySelectorAll('nav a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function updateNav(){
+  const y = window.scrollY + 140;
+  let cur = secs[0];
+  for (const s of secs){
+    if (s.getBoundingClientRect().top + window.scrollY <= y) cur = s;
+  }
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+}
+window.addEventListener('scroll', updateNav, {passive:true});
+window.addEventListener('resize', updateNav);
+updateNav();
+
+</script>
+</body>
+</html>
