@@ -14,6 +14,7 @@ author: "Jasper"
 Hexagon 后端的权重精度下限是多少？Q4/Q2 是真支持还是要转 F16？HMX 硬件有 4-bit 权重操作数，为什么 llama.cpp 仍然展开成 int8？本文基于 llama.cpp commit 6790357 与 Hexagon 官方文档，把这三个问题一次讲清。
 
 
+
 > **AI 生成说明**：本文由 AI 根据公开资料整理生成；数据与结论请以原始论文和实测为准。
 
 ## 0. 结论速览
